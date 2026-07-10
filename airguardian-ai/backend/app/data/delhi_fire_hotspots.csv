@@ -1,0 +1,8 @@
+id,ward_name,latitude,longitude,fire_count,last_detected_hour,confidence
+anand_vihar,Anand Vihar,28.6469,77.3150,2,5,0.74
+ito,ITO,28.6283,77.2410,1,22,0.52
+punjabi_bagh,Punjabi Bagh,28.6683,77.1283,1,21,0.58
+okhla,Okhla,28.5355,77.2732,1,2,0.61
+wazirpur,Wazirpur,28.6997,77.1667,2,4,0.71
+bawana,Bawana,28.7983,77.0343,3,5,0.82
+narela,Narela,28.8527,77.0929,2,4,0.76
