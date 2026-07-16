@@ -3,20 +3,35 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AirGuardian AI API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: dashboard
+    description: Dashboard operations
+  - name: hotspots
+    description: Hotspot operations
+  - name: forecast
+    description: Forecast operations
+  - name: attribution
+    description: Source attribution
+  - name: recommendations
+    description: Enforcement recommendations
+  - name: simulation
+    description: Intervention simulation
+  - name: advisory
+    description: Citizen advisory
+  - name: reports
+    description: Evidence reports
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +39,162 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get city dashboard summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+  /hotspots:
+    get:
+      operationId: getHotspots
+      tags: [hotspots]
+      summary: List all hotspots
+      responses:
+        "200":
+          description: List of hotspots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Hotspot"
+  /hotspots/{grid_id}:
+    get:
+      operationId: getHotspot
+      tags: [hotspots]
+      summary: Get hotspot details
+      parameters:
+        - name: grid_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Hotspot details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hotspot"
+  /forecast/{grid_id}:
+    get:
+      operationId: getForecast
+      tags: [forecast]
+      summary: Get 24-hour AQI forecast
+      parameters:
+        - name: grid_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Forecast data points
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ForecastPoint"
+  /attribution/{grid_id}:
+    get:
+      operationId: getAttribution
+      tags: [attribution]
+      summary: Get source attribution
+      parameters:
+        - name: grid_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Attribution data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Attribution"
+  /recommendations/{grid_id}:
+    get:
+      operationId: getRecommendations
+      tags: [recommendations]
+      summary: Get enforcement recommendations
+      parameters:
+        - name: grid_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of recommendations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Recommendation"
+  /simulate:
+    post:
+      operationId: simulateIntervention
+      tags: [simulation]
+      summary: Simulate an intervention
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulationInput"
+      responses:
+        "200":
+          description: Simulation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationResult"
+  /advisory:
+    post:
+      operationId: generateAdvisory
+      tags: [advisory]
+      summary: Generate citizen advisory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdvisoryInput"
+      responses:
+        "200":
+          description: Advisory
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Advisory"
+  /report/{grid_id}:
+    get:
+      operationId: getReport
+      tags: [reports]
+      summary: Get evidence report
+      parameters:
+        - name: grid_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Evidence report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvidenceReport"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +204,267 @@ components:
           type: string
       required:
         - status
-
+    DashboardSummary:
+      type: object
+      properties:
+        city:
+          type: string
+        average_aqi:
+          type: integer
+        hotspots:
+          type: integer
+        highest_risk_ward:
+          type: string
+        dominant_source:
+          type: string
+        active_alerts:
+          type: integer
+        forecast_peak_time:
+          type: string
+        data_source:
+          type: ["string", "null"]
+        live_data:
+          type: ["boolean", "null"]
+      required:
+        - city
+        - average_aqi
+        - hotspots
+        - highest_risk_ward
+        - dominant_source
+        - active_alerts
+        - forecast_peak_time
+    Hotspot:
+      type: object
+      properties:
+        id:
+          type: string
+        ward_name:
+          type: string
+        lat:
+          type: number
+        lon:
+          type: number
+        current_aqi:
+          type: integer
+        forecast_aqi:
+          type: integer
+        risk_level:
+          type: string
+        primary_source:
+          type: string
+        confidence:
+          type: number
+        priority_score:
+          type: number
+        recommended_action:
+          type: string
+        data_source:
+          type: ["string", "null"]
+        observed_at:
+          type: ["string", "null"]
+        live_data:
+          type: ["boolean", "null"]
+      required:
+        - id
+        - ward_name
+        - lat
+        - lon
+        - current_aqi
+        - forecast_aqi
+        - risk_level
+        - primary_source
+        - confidence
+        - priority_score
+        - recommended_action
+    ForecastPoint:
+      type: object
+      properties:
+        timestamp:
+          type: string
+        predicted_aqi:
+          type: number
+        baseline_aqi:
+          type: number
+        confidence_low:
+          type: number
+        confidence_high:
+          type: number
+      required:
+        - timestamp
+        - predicted_aqi
+        - baseline_aqi
+        - confidence_low
+        - confidence_high
+    Attribution:
+      type: object
+      properties:
+        primary_source:
+          type: string
+        confidence:
+          type: number
+        source_scores:
+          type: object
+          additionalProperties:
+            type: number
+        evidence:
+          type: array
+          items:
+            type: string
+        pollutant_signals:
+          type: object
+          properties:
+            pm25:
+              type: ["number", "string", "null"]
+            pm10:
+              type: ["number", "string", "null"]
+            no2:
+              type: ["number", "string", "null"]
+            co:
+              type: ["number", "string", "null"]
+            aqi:
+              type: ["number", "string", "null"]
+      required:
+        - primary_source
+        - confidence
+        - source_scores
+        - evidence
+        - pollutant_signals
+    Recommendation:
+      type: object
+      properties:
+        action_id:
+          type: string
+        action_title:
+          type: string
+        description:
+          type: string
+        priority_score:
+          type: number
+        expected_reduction:
+          type: number
+        feasibility:
+          type: string
+        confidence:
+          type: number
+        evidence:
+          type: array
+          items:
+            type: string
+        best_time_window:
+          type: string
+      required:
+        - action_id
+        - action_title
+        - description
+        - priority_score
+        - expected_reduction
+        - feasibility
+        - confidence
+        - evidence
+        - best_time_window
+    SimulationInput:
+      type: object
+      properties:
+        grid_id:
+          type: string
+        action_id:
+          type: string
+        duration_hours:
+          type: integer
+      required:
+        - grid_id
+        - action_id
+        - duration_hours
+    SimulationResult:
+      type: object
+      properties:
+        current_aqi:
+          type: integer
+        forecast_aqi:
+          type: integer
+        after_action_aqi:
+          type: integer
+        expected_reduction:
+          type: integer
+        confidence:
+          type: number
+        reason:
+          type: string
+        affected_population_category:
+          type: string
+      required:
+        - current_aqi
+        - forecast_aqi
+        - after_action_aqi
+        - expected_reduction
+        - confidence
+        - reason
+        - affected_population_category
+    AdvisoryInput:
+      type: object
+      properties:
+        grid_id:
+          type: string
+        language:
+          type: string
+      required:
+        - grid_id
+        - language
+    Advisory:
+      type: object
+      properties:
+        ward_name:
+          type: string
+        risk_level:
+          type: string
+        advisory:
+          type: string
+        short_alert:
+          type: string
+      required:
+        - ward_name
+        - risk_level
+        - advisory
+        - short_alert
+    EvidenceReport:
+      type: object
+      properties:
+        ward:
+          type: string
+        issue:
+          type: string
+        current_aqi:
+          type: integer
+        forecast_aqi:
+          type: integer
+        risk_level:
+          type: string
+        likely_source:
+          type: string
+        confidence:
+          type: number
+        evidence_bullets:
+          type: array
+          items:
+            type: string
+        recommended_action:
+          type: string
+        expected_impact:
+          type: integer
+        best_time_window:
+          type: string
+        citizen_advisory:
+          type: string
+      required:
+        - ward
+        - issue
+        - current_aqi
+        - forecast_aqi
+        - risk_level
+        - likely_source
+        - confidence
+        - evidence_bullets
+        - recommended_action
+        - expected_impact
+        - best_time_window
+        - citizen_advisory

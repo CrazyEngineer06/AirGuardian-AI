@@ -1,0 +1,3 @@
+- [AirGuardian Python backend](airguardian-python-backend.md) — Python FastAPI runs inside api-server via modified dev script; pip install is blocked in NixOS, use installLanguagePackages callback instead.
+- [Tailwind v4 custom colors](tailwind-v4-custom-colors.md) — Use @theme inline with --color-* tokens in index.css; no tailwind.config.ts needed for custom colors.
+- [Orval looseObject Zod v3 issue](orval-zod-looseobject.md) — type:object with no properties generates z.looseObject (Zod v4 only); fix by adding explicit properties to all freeform object schemas.

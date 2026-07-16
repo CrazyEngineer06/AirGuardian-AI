@@ -1,0 +1,17 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","properties":{"id":"anand_vihar","ward_name":"Anand Vihar"},"geometry":{"type":"Point","coordinates":[77.3150,28.6469]}},
+    {"type":"Feature","properties":{"id":"ito","ward_name":"ITO"},"geometry":{"type":"Point","coordinates":[77.2410,28.6283]}},
+    {"type":"Feature","properties":{"id":"punjabi_bagh","ward_name":"Punjabi Bagh"},"geometry":{"type":"Point","coordinates":[77.1283,28.6683]}},
+    {"type":"Feature","properties":{"id":"rohini","ward_name":"Rohini"},"geometry":{"type":"Point","coordinates":[77.1025,28.7041]}},
+    {"type":"Feature","properties":{"id":"dwarka","ward_name":"Dwarka"},"geometry":{"type":"Point","coordinates":[77.0460,28.5921]}},
+    {"type":"Feature","properties":{"id":"rk_puram","ward_name":"RK Puram"},"geometry":{"type":"Point","coordinates":[77.1866,28.5636]}},
+    {"type":"Feature","properties":{"id":"okhla","ward_name":"Okhla"},"geometry":{"type":"Point","coordinates":[77.2732,28.5355]}},
+    {"type":"Feature","properties":{"id":"wazirpur","ward_name":"Wazirpur"},"geometry":{"type":"Point","coordinates":[77.1667,28.6997]}},
+    {"type":"Feature","properties":{"id":"bawana","ward_name":"Bawana"},"geometry":{"type":"Point","coordinates":[77.0343,28.7983]}},
+    {"type":"Feature","properties":{"id":"narela","ward_name":"Narela"},"geometry":{"type":"Point","coordinates":[77.0929,28.8527]}},
+    {"type":"Feature","properties":{"id":"connaught_place","ward_name":"Connaught Place"},"geometry":{"type":"Point","coordinates":[77.2167,28.6315]}},
+    {"type":"Feature","properties":{"id":"lajpat_nagar","ward_name":"Lajpat Nagar"},"geometry":{"type":"Point","coordinates":[77.2433,28.5677]}}
+  ]
+}

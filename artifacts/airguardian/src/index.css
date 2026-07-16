@@ -1,0 +1,141 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* AirGuardian AI dark navy theme */
+@theme inline {
+  /* Custom brand colors */
+  --color-navy: #0D1B2A;
+  --color-panel: #111827;
+  --color-cyan: #06B6D4;
+  --color-blue: #2563EB;
+  --color-green: #22C55E;
+  --color-yellow: #EAB308;
+  --color-orange: #F97316;
+  --color-red: #EF4444;
+  --color-purple: #8B5CF6;
+
+  /* Semantic tokens (dark-first, app is always dark) */
+  --color-background: #0D1B2A;
+  --color-foreground: #e5edf6;
+  --color-border: rgba(255,255,255,0.10);
+  --color-input: rgba(255,255,255,0.15);
+  --color-ring: #06B6D4;
+
+  --color-card: #111827;
+  --color-card-foreground: #e5edf6;
+
+  --color-popover: #111827;
+  --color-popover-foreground: #e5edf6;
+
+  --color-primary: #06B6D4;
+  --color-primary-foreground: #000000;
+
+  --color-secondary: rgba(255,255,255,0.07);
+  --color-secondary-foreground: #e5edf6;
+
+  --color-muted: rgba(255,255,255,0.05);
+  --color-muted-foreground: #94a3b8;
+
+  --color-accent: rgba(255,255,255,0.07);
+  --color-accent-foreground: #e5edf6;
+
+  --color-destructive: #EF4444;
+  --color-destructive-foreground: #ffffff;
+
+  --color-sidebar: #081421;
+  --color-sidebar-foreground: #e5edf6;
+  --color-sidebar-border: rgba(255,255,255,0.10);
+  --color-sidebar-primary: #06B6D4;
+  --color-sidebar-primary-foreground: #000000;
+  --color-sidebar-accent: rgba(255,255,255,0.07);
+  --color-sidebar-accent-foreground: #e5edf6;
+  --color-sidebar-ring: #06B6D4;
+
+  --color-chart-1: #06B6D4;
+  --color-chart-2: #2563EB;
+  --color-chart-3: #22C55E;
+  --color-chart-4: #EAB308;
+  --color-chart-5: #F97316;
+
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Menlo, monospace;
+  --radius: 0.5rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Custom shadow */
+  --shadow-glow: 0 0 0 1px rgba(6,182,212,0.18), 0 18px 50px rgba(0,0,0,0.28);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@layer base {
+  * {
+    border-color: rgba(255,255,255,0.10);
+  }
+  body {
+    background: #0D1B2A;
+    color: #e5edf6;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+  }
+}
+
+/* Leaflet map overrides */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  background: #0f172a;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #0f172a;
+  color: #e5edf6;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+
+.aqi-marker {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #f8fafc;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* Print styles */
+.print-report {
+  color: #0f172a;
+}
+
+@media print {
+  body {
+    background: white;
+    color: #0f172a;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-report {
+    background: white !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+  }
+}

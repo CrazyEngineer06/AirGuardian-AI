@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "export NODE_ENV=development && pnpm run build && pnpm run start",
-    "build": "node ./build.mjs",
-    "start": "node --enable-source-maps ./dist/index.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "dev": "cd python && uvicorn app.main:app --host 0.0.0.0 --port $PORT --reload",
+    "build": "echo 'Python server - no build step'",
+    "start": "cd python && uvicorn app.main:app --host 0.0.0.0 --port $PORT",
+    "typecheck": "echo 'Python server - no TS typecheck'"
   },
   "dependencies": {
     "@workspace/api-zod": "workspace:*",
