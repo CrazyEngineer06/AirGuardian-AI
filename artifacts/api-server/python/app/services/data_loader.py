@@ -30,19 +30,73 @@ def load_demo_aqi_records() -> list[dict]:
     return records
 
 
+def _enrich_with_tomtom(records: list[dict]) -> list[dict]:
+    """Replace road_density with live TomTom congestion ratio (0=free, 1=gridlock)."""
+    if not settings.tomtom_enabled:
+        return records
+    try:
+        from app.services.tomtom_traffic import fetch_traffic_scores
+        scores = fetch_traffic_scores(records)
+        if not scores:
+            return records
+        for record in records:
+            ward_id = record["id"]
+            if ward_id in scores:
+                record["road_density"] = scores[ward_id]
+                record["road_density_source"] = "TomTom Traffic Flow API (live)"
+            else:
+                record["road_density_source"] = "CSV static fallback"
+    except Exception:
+        pass
+    return records
+
+
+def _enrich_with_osm(records: list[dict]) -> list[dict]:
+    """Replace construction_score and industrial_score with OSM-derived values."""
+    if not settings.osm_enrichment_enabled:
+        return records
+    try:
+        from app.services.osm_enricher import fetch_osm_scores
+        osm_data = fetch_osm_scores(records)
+        if not osm_data:
+            return records
+        for record in records:
+            ward_id = record["id"]
+            if ward_id in osm_data:
+                entry = osm_data[ward_id]
+                record["construction_score"] = entry["construction_score"]
+                record["industrial_score"] = entry["industrial_score"]
+                record["construction_site_count"] = entry["construction_site_count"]
+                record["industrial_area_m2"] = entry["industrial_area_m2"]
+                record["construction_source"] = "OpenStreetMap Overpass API"
+                record["industrial_source"] = "OpenStreetMap Overpass API"
+    except Exception:
+        pass
+    return records
+
+
 def load_aqi_records() -> list[dict]:
     expires_at = _records_cache["expires_at"]
     cached = _records_cache["records"]
     if isinstance(expires_at, datetime) and expires_at > datetime.now() and isinstance(cached, list):
         return cached
 
+    # Step 1: base records from CSV
     demo_records = load_demo_aqi_records()
+
+    # Step 2: enrich pollutant readings with Open-Meteo (live AQI)
     records = demo_records
     if settings.realtime_aqi_enabled and settings.aqi_provider == "openmeteo":
         try:
             records = fetch_openmeteo_records(demo_records)
         except (RealtimeAQIError, OSError, TimeoutError, ValueError):
             records = demo_records
+
+    # Step 3: enrich road_density with TomTom live traffic congestion
+    records = _enrich_with_tomtom(records)
+
+    # Step 4: enrich construction_score + industrial_score from OSM
+    records = _enrich_with_osm(records)
 
     _records_cache["records"] = records
     _records_cache["expires_at"] = datetime.now() + timedelta(seconds=settings.realtime_cache_seconds)
