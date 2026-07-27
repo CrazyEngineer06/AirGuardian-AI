@@ -1,40 +1,41 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CitizenAdvisory } from "@/components/dashboard/CitizenAdvisory";
+import { FreshnessBar } from "@/components/dashboard/FreshnessBar";
+import { useAutoRefresh } from "@/hooks/use-auto-refresh";
 import { InterventionSimulator } from "@/components/dashboard/InterventionSimulator";
 import { RecommendationPanel } from "@/components/dashboard/RecommendationPanel";
 import { SourceAttributionCard } from "@/components/dashboard/SourceAttributionCard";
 import { Shell } from "@/components/layout/Shell";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/state";
 import { api } from "@/lib/api";
 import type { Attribution, Hotspot, Recommendation } from "@/types";
 
+type WardData = { attribution: Attribution; recommendations: Recommendation[] };
+
 export default function CopilotPage() {
-  const [hotspots, setHotspots] = useState<Hotspot[]>([]);
-  const [selectedId, setSelectedId] = useState("anand_vihar");
-  const [attribution, setAttribution] = useState<Attribution | null>(null);
-  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
-  const [error, setError] = useState("");
+  const [selectedId, setSelectedId] = useState("");
+
+  const wards = useAutoRefresh<Hotspot[]>(useCallback(() => api.getHotspots(), []));
+  const hotspots = wards.data ?? [];
 
   useEffect(() => {
-    api
-      .getHotspots()
-      .then((items) => {
-        setHotspots(items);
-        setSelectedId(items[0]?.id || "anand_vihar");
-      })
-      .catch((err: Error) => setError(err.message));
-  }, []);
+    if (!selectedId && hotspots.length > 0) setSelectedId(hotspots[0].id);
+  }, [hotspots, selectedId]);
 
-  useEffect(() => {
-    Promise.all([api.getAttribution(selectedId), api.getRecommendations(selectedId)])
-      .then(([attributionData, recommendationsData]) => {
-        setAttribution(attributionData);
-        setRecommendations(recommendationsData);
-      })
-      .catch((err: Error) => setError(err.message));
+  const loadWard = useCallback(async (): Promise<WardData> => {
+    const [attribution, recommendations] = await Promise.all([
+      api.getAttribution(selectedId),
+      api.getRecommendations(selectedId)
+    ]);
+    return { attribution, recommendations };
   }, [selectedId]);
 
+  const ward = useAutoRefresh<WardData>(loadWard, [selectedId], undefined, Boolean(selectedId));
+  const attribution = ward.data?.attribution ?? null;
+  const recommendations = ward.data?.recommendations ?? [];
+
+  const error = wards.error || ward.error;
   const selected = hotspots.find((item) => item.id === selectedId) || hotspots[0];
 
   return (
@@ -43,14 +44,27 @@ export default function CopilotPage() {
       {!selected ? (
         <LoadingState />
       ) : (
-        <div className="grid gap-5 xl:grid-cols-[0.85fr_1.15fr]">
+        <div className="space-y-5">
+          <div className="reveal reveal-1">
+          <FreshnessBar
+            lastUpdated={wards.lastUpdated}
+            refreshing={wards.refreshing}
+            live={Boolean(selected.live_data)}
+            observedAt={selected.observed_at}
+            onRefresh={() => {
+              wards.refresh();
+              ward.refresh();
+            }}
+          />
+          </div>
+          <div className="reveal reveal-2 grid gap-5 xl:grid-cols-[0.85fr_1.15fr]">
           <div className="space-y-5">
             <Card>
               <CardHeader>
-                <h2 className="text-lg font-bold text-white">Ward / station</h2>
+                <CardTitle>Ward / station</CardTitle>
               </CardHeader>
               <CardContent>
-                <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)} className="w-full min-h-11 rounded-md border border-white/10 bg-[#0f172a] px-3 text-sm text-white">
+                <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)} className="w-full min-h-11 rounded-lg border border-white/12 bg-well px-3 text-sm text-ink transition focus:border-cyan/50 focus:outline-none focus:ring-2 focus:ring-cyan/25">
                   {hotspots.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.ward_name} - AQI {item.current_aqi}
@@ -67,7 +81,7 @@ export default function CopilotPage() {
             </Card>
             <Card>
               <CardHeader>
-                <h2 className="text-lg font-bold text-white">Primary source</h2>
+                <CardTitle>Primary source</CardTitle>
               </CardHeader>
               <CardContent>{attribution ? <SourceAttributionCard attribution={attribution} /> : <LoadingState label="Loading attribution..." />}</CardContent>
             </Card>
@@ -75,13 +89,13 @@ export default function CopilotPage() {
           <div className="space-y-5">
             <Card>
               <CardHeader>
-                <h2 className="text-lg font-bold text-white">Recommended actions</h2>
+                <CardTitle>Recommended actions</CardTitle>
               </CardHeader>
               <CardContent>{recommendations.length ? <RecommendationPanel recommendations={recommendations} /> : <LoadingState label="Loading actions..." />}</CardContent>
             </Card>
             <Card>
               <CardHeader>
-                <h2 className="text-lg font-bold text-white">Intervention simulator</h2>
+                <CardTitle>Intervention simulator</CardTitle>
               </CardHeader>
               <CardContent>
                 <InterventionSimulator selected={selected} recommendations={recommendations} />
@@ -89,12 +103,13 @@ export default function CopilotPage() {
             </Card>
             <Card>
               <CardHeader>
-                <h2 className="text-lg font-bold text-white">Citizen health advisory</h2>
+                <CardTitle>Citizen health advisory</CardTitle>
               </CardHeader>
               <CardContent>
                 <CitizenAdvisory selected={selected} />
               </CardContent>
             </Card>
+          </div>
           </div>
         </div>
       )}
@@ -104,9 +119,9 @@ export default function CopilotPage() {
 
 function Metric({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-md bg-white/5 p-3">
-      <p className="text-xs uppercase text-slate-400">{label}</p>
-      <p className="mt-1 text-lg font-bold text-white">{value}</p>
+    <div className="rounded-lg border border-white/6 bg-white/4 p-3">
+      <p className="eyebrow">{label}</p>
+      <p className="mt-1.5 text-lg font-semibold leading-tight text-ink">{value}</p>
     </div>
   );
 }

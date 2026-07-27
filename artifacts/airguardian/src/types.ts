@@ -1,3 +1,16 @@
+export type Provenance = {
+  pollutants: string;
+  pollutants_live: boolean;
+  observed_at?: string | null;
+  road_density: string;
+  construction_score: string;
+  industrial_score: string;
+  fire_count: string;
+  population_risk_score: string;
+  spatial_resolution: string;
+  notes: string;
+};
+
 export type DashboardSummary = {
   city: string;
   average_aqi: number;
@@ -8,6 +21,8 @@ export type DashboardSummary = {
   forecast_peak_time: string;
   data_source?: string;
   live_data?: boolean;
+  generated_at?: string;
+  provenance?: Provenance;
 };
 
 export type Hotspot = {
@@ -25,6 +40,7 @@ export type Hotspot = {
   data_source?: string;
   observed_at?: string | null;
   live_data?: boolean;
+  provenance?: Provenance;
 };
 
 export type ForecastPoint = {

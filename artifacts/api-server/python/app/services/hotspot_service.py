@@ -1,5 +1,5 @@
 from app.services.attribution_engine import attribute_record
-from app.services.data_loader import aqi_risk_level, load_aqi_records
+from app.services.data_loader import aqi_risk_level, load_aqi_records, record_provenance
 from app.services.forecast_service import forecast_for_record
 from app.services.recommendation_engine import get_recommendations_for_record
 
@@ -25,6 +25,7 @@ def hotspot_record(record: dict) -> dict:
         "data_source": record.get("data_source", "Unknown"),
         "observed_at": record.get("observed_at"),
         "live_data": bool(record.get("live_data", False)),
+        "provenance": record_provenance(record),
     }
 
 

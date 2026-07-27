@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { aqiColor } from "@/lib/aqi";
+import { AQI_CHIP_INK, aqiColor } from "@/lib/aqi";
 import type { Hotspot } from "@/types";
 
 export function HotspotTable({
@@ -12,44 +12,61 @@ export function HotspotTable({
   onSelect: (id: string) => void;
 }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] text-left text-sm">
-        <thead className="text-xs uppercase text-slate-400">
+    <div className="-mx-5 overflow-x-auto px-5">
+      <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+        <thead>
           <tr className="border-b border-white/10">
-            <th className="py-3">Rank</th>
-            <th>Location</th>
-            <th>Current</th>
-            <th>Forecast</th>
-            <th>Source</th>
-            <th>Priority</th>
-            <th>Action</th>
+            {["Rank", "Location", "Current", "Forecast", "Likely source", "Priority", "First action"].map((head) => (
+              <th key={head} scope="col" className="eyebrow whitespace-nowrap py-2.5 pr-4 font-semibold">
+                {head}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {hotspots.map((spot, index) => (
-            <tr
-              key={spot.id}
-              className={`cursor-pointer border-b border-white/5 transition hover:bg-white/5 ${selectedId === spot.id ? "bg-blue/15" : ""}`}
-              onClick={() => onSelect(spot.id)}
-            >
-              <td className="py-3 text-slate-300">{index + 1}</td>
-              <td className="font-semibold text-white">{spot.ward_name}</td>
-              <td>
-                <span className="rounded px-2 py-1 text-xs font-bold text-white" style={{ backgroundColor: aqiColor(spot.current_aqi) }}>
-                  {spot.current_aqi}
-                </span>
-              </td>
-              <td className="text-slate-200">{spot.forecast_aqi}</td>
-              <td className="text-slate-300">{spot.primary_source}</td>
-              <td className="font-semibold text-cyan">{spot.priority_score}</td>
-              <td className="max-w-64 text-slate-300">
-                <span className="inline-flex items-center gap-1">
-                  {spot.recommended_action}
-                  <ArrowUpRight size={13} />
-                </span>
-              </td>
-            </tr>
-          ))}
+          {hotspots.map((spot, index) => {
+            const selected = selectedId === spot.id;
+            return (
+              <tr
+                key={spot.id}
+                onClick={() => onSelect(spot.id)}
+                tabIndex={0}
+                aria-selected={selected}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onSelect(spot.id);
+                  }
+                }}
+                className={`cursor-pointer border-b border-white/5 transition-colors ${
+                  selected ? "bg-cyan/8" : "hover:bg-white/4"
+                }`}
+              >
+                <td className="relative py-3 pr-4">
+                  {selected ? <span className="absolute inset-y-0 left-0 w-[2px] rounded-full bg-cyan" /> : null}
+                  <span className="numeric text-ink-3">{index + 1}</span>
+                </td>
+                <td className="py-3 pr-4 font-medium text-ink">{spot.ward_name}</td>
+                <td className="py-3 pr-4">
+                  <span
+                    className="numeric inline-block min-w-11 rounded-md px-2 py-1 text-center text-xs font-bold"
+                    style={{ backgroundColor: aqiColor(spot.current_aqi), color: AQI_CHIP_INK }}
+                  >
+                    {spot.current_aqi}
+                  </span>
+                </td>
+                <td className="numeric py-3 pr-4 text-ink-2">{spot.forecast_aqi}</td>
+                <td className="py-3 pr-4 text-ink-2">{spot.primary_source}</td>
+                <td className="numeric py-3 pr-4 font-semibold text-cyan-soft">{spot.priority_score}</td>
+                <td className="max-w-64 py-3 pr-2 text-ink-2">
+                  <span className="inline-flex items-center gap-1.5">
+                    {spot.recommended_action}
+                    <ArrowUpRight size={13} className="shrink-0 text-ink-3" />
+                  </span>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

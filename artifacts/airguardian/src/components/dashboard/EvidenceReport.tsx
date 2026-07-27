@@ -1,8 +1,39 @@
-import { Copy, Download, Printer } from "lucide-react";
+import { Copy, Download, FileDown, Printer } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { api } from "@/lib/api";
+import { AQI_CHIP_INK, aqiColor } from "@/lib/aqi";
 import type { EvidenceReport as Report } from "@/types";
 
-export function EvidenceReport({ report }: { report: Report }) {
+function slug(ward: string) {
+  return ward.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function saveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+export function EvidenceReport({ report, gridId }: { report: Report; gridId: string }) {
+  const [pdfState, setPdfState] = useState<"idle" | "working" | "error">("idle");
+
+  async function downloadPdf() {
+    setPdfState("working");
+    try {
+      const blob = await api.getReportPdf(gridId);
+      saveBlob(blob, `${slug(report.ward)}-airguardian-report.pdf`);
+      setPdfState("idle");
+    } catch {
+      setPdfState("error");
+    }
+  }
+
   const text = [
     `AirGuardian AI Evidence Report: ${report.ward}`,
     report.issue,
@@ -23,72 +54,97 @@ export function EvidenceReport({ report }: { report: Report }) {
   }
 
   function downloadReport() {
-    const blob = new Blob([text], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${report.ward.replace(/\s+/g, "-").toLowerCase()}-airguardian-report.txt`;
-    link.click();
-    URL.revokeObjectURL(url);
+    saveBlob(new Blob([text], { type: "text/plain" }), `${slug(report.ward)}-airguardian-report.txt`);
   }
 
   return (
-    <article className="print-report rounded-lg border border-white/10 bg-panel p-5 shadow-glow">
-      <div className="no-print mb-4 flex flex-wrap gap-2">
-        <Button onClick={copyReport} className="bg-white/10 hover:bg-white/20">
+    <article className="print-report edge-lit rounded-xl border border-white/8 bg-gradient-to-b from-raised/70 to-panel/90 p-6 shadow-[var(--shadow-panel)]">
+      <div className="no-print mb-6 flex flex-wrap items-center gap-2">
+        <Button onClick={downloadPdf} disabled={pdfState === "working"}>
+          <FileDown size={16} />
+          {pdfState === "working" ? "Preparing PDF…" : "Download PDF"}
+        </Button>
+        <Button onClick={copyReport} variant="secondary">
           <Copy size={16} />
           Copy report
         </Button>
-        <Button onClick={downloadReport} className="bg-white/10 hover:bg-white/20">
+        <Button onClick={downloadReport} variant="secondary">
           <Download size={16} />
           Download text
         </Button>
-        <Button onClick={() => window.print()} className="bg-white/10 hover:bg-white/20">
+        <Button onClick={() => window.print()} variant="secondary">
           <Printer size={16} />
           Print
         </Button>
+        {pdfState === "error" ? (
+          <span role="alert" className="text-xs text-red">
+            PDF export failed — the API may be unreachable.
+          </span>
+        ) : null}
       </div>
-      <div className="space-y-4">
-        <div>
-          <p className="text-sm uppercase text-cyan">Evidence report</p>
-          <h2 className="mt-1 text-3xl font-bold">{report.ward}</h2>
-          <p className="mt-2 text-slate-300">{report.issue}</p>
-        </div>
+
+      <div className="space-y-6">
+        <header>
+          <p className="eyebrow text-cyan-soft">Evidence report</p>
+          <h2 className="mt-1.5 text-3xl font-bold tracking-tight text-ink">{report.ward}</h2>
+          <p className="mt-2.5 leading-relaxed text-ink-2">{report.issue}</p>
+        </header>
+
         <div className="grid gap-3 sm:grid-cols-4">
-          <Metric label="Current AQI" value={report.current_aqi} />
-          <Metric label="Forecast peak" value={report.forecast_aqi} />
+          <Metric label="Current AQI" value={report.current_aqi} tint={aqiColor(report.current_aqi)} />
+          <Metric label="Forecast peak" value={report.forecast_aqi} tint={aqiColor(report.forecast_aqi)} />
           <Metric label="Risk" value={report.risk_level} />
           <Metric label="Confidence" value={`${Math.round(report.confidence * 100)}%`} />
         </div>
+
         <section>
-          <h3 className="font-semibold">Likely source: {report.likely_source}</h3>
-          <ul className="mt-2 space-y-2 text-sm text-slate-300">
+          <h3 className="text-base font-semibold text-ink">
+            Likely source: <span className="text-cyan-soft">{report.likely_source}</span>
+          </h3>
+          <ul className="mt-3 space-y-2">
             {report.evidence_bullets.map((item) => (
-              <li key={item} className="rounded-md bg-white/5 p-3">
+              <li
+                key={item}
+                className="rounded-lg border border-white/6 bg-white/4 p-3 text-sm leading-relaxed text-ink-2"
+              >
                 {item}
               </li>
             ))}
           </ul>
         </section>
-        <section className="rounded-md bg-blue/10 p-4">
-          <h3 className="font-semibold">Recommended action</h3>
-          <p className="mt-1 text-slate-200">{report.recommended_action}</p>
-          <p className="mt-2 text-sm text-slate-300">Expected impact: {report.expected_impact} AQI points during {report.best_time_window}</p>
+
+        <section className="rounded-xl border border-blue/25 bg-blue/10 p-4">
+          <h3 className="text-base font-semibold text-ink">Recommended action</h3>
+          <p className="mt-1.5 text-ink-2">{report.recommended_action}</p>
+          <p className="mt-2 text-sm text-ink-3">
+            Expected impact: <span className="numeric text-ink-2">{report.expected_impact}</span> AQI points during{" "}
+            {report.best_time_window}
+          </p>
         </section>
-        <section className="rounded-md bg-cyan/10 p-4">
-          <h3 className="font-semibold">Citizen advisory</h3>
-          <p className="mt-1 text-sm leading-6 text-slate-200">{report.citizen_advisory}</p>
+
+        <section className="rounded-xl border border-cyan/25 bg-cyan/8 p-4">
+          <h3 className="text-base font-semibold text-ink">Citizen advisory</h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{report.citizen_advisory}</p>
         </section>
       </div>
     </article>
   );
 }
 
-function Metric({ label, value }: { label: string; value: number | string }) {
+function Metric({ label, value, tint }: { label: string; value: number | string; tint?: string }) {
   return (
-    <div className="rounded-md bg-white/5 p-3">
-      <p className="text-xs uppercase text-slate-400">{label}</p>
-      <p className="mt-1 text-xl font-bold">{value}</p>
+    <div className="rounded-lg border border-white/6 bg-white/4 p-3">
+      <p className="eyebrow">{label}</p>
+      {tint ? (
+        <p
+          className="numeric mt-2 inline-block rounded-md px-2 py-0.5 text-xl font-bold leading-tight"
+          style={{ backgroundColor: tint, color: AQI_CHIP_INK }}
+        >
+          {value}
+        </p>
+      ) : (
+        <p className="mt-2 text-xl font-semibold leading-tight text-ink">{value}</p>
+      )}
     </div>
   );
 }

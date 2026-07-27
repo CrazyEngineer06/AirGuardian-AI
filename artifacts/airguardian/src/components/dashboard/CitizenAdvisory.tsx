@@ -18,7 +18,7 @@ export function CitizenAdvisory({ selected }: { selected: Hotspot }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row">
-        <select value={language} onChange={(event) => setLanguage(event.target.value)} className="min-h-10 rounded-md border border-white/10 bg-[#0f172a] px-3 text-sm text-white">
+        <select value={language} onChange={(event) => setLanguage(event.target.value)} className="min-h-10 rounded-lg border border-white/12 bg-well px-3 text-sm text-ink transition focus:border-cyan/50 focus:outline-none focus:ring-2 focus:ring-cyan/25">
           <option>English</option>
           <option>Hindi</option>
         </select>
@@ -28,12 +28,12 @@ export function CitizenAdvisory({ selected }: { selected: Hotspot }) {
         </Button>
       </div>
       {advisory ? (
-        <div className="rounded-lg border border-cyan/20 bg-cyan/10 p-4">
-          <p className="text-sm font-semibold text-cyan">{advisory.short_alert}</p>
-          <p className="mt-2 text-sm leading-6 text-slate-100">{advisory.advisory}</p>
+        <div className="rounded-xl border border-cyan/20 bg-cyan/8 p-4">
+          <p className="text-sm font-semibold text-cyan-soft">{advisory.short_alert}</p>
+          <p className="mt-2 text-sm leading-relaxed text-ink-2">{advisory.advisory}</p>
         </div>
       ) : (
-        <p className="rounded-md bg-white/5 p-3 text-sm text-slate-400">Generate a practical citizen health message for {selected.ward_name}.</p>
+        <p className="rounded-lg border border-white/6 bg-white/4 p-3.5 text-sm leading-relaxed text-ink-2">Generate a practical citizen health message for {selected.ward_name}.</p>
       )}
     </div>
   );

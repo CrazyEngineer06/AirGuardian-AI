@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime
+import time
 from typing import Any
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
 from app.config import settings
+from app.services.clock import city_hour
 
 
 AIR_CURRENT_FIELDS = [
@@ -31,10 +32,30 @@ class RealtimeAQIError(RuntimeError):
     pass
 
 
+FETCH_ATTEMPTS = 3
+# Upstream TLS drops arrive in bursts lasting a couple of seconds, so retries
+# spaced under a second tend to fail together. Worst case here is ~4.5 s of
+# waiting before the caller gives up and serves the labelled CSV baseline.
+RETRY_BACKOFF_SECONDS = 1.5
+
+
 def _fetch_json(url: str, params: dict[str, str], timeout_seconds: int = 12) -> Any:
+    """
+    GET with a small retry. Open-Meteo intermittently drops the TLS handshake
+    (SSL: UNEXPECTED_EOF_WHILE_READING); without a retry a single blip demotes
+    the whole app to the static CSV baseline for a full cache period.
+    """
     query = urlencode(params)
-    with urlopen(f"{url}?{query}", timeout=timeout_seconds) as response:
-        return json.loads(response.read().decode("utf-8"))
+    last_error: Exception | None = None
+    for attempt in range(FETCH_ATTEMPTS):
+        try:
+            with urlopen(f"{url}?{query}", timeout=timeout_seconds) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except (OSError, ValueError) as error:
+            last_error = error
+            if attempt < FETCH_ATTEMPTS - 1:
+                time.sleep(RETRY_BACKOFF_SECONDS * (attempt + 1))
+    raise RealtimeAQIError(f"Open-Meteo request failed after {FETCH_ATTEMPTS} attempts: {last_error}")
 
 
 def _as_response_list(payload: Any) -> list[dict]:
@@ -83,7 +104,7 @@ def fetch_openmeteo_records(base_records: list[dict]) -> list[dict]:
     if len(air_items) != len(base_records) or len(weather_items) != len(base_records):
         raise RealtimeAQIError("Open-Meteo returned an unexpected number of locations")
 
-    now_hour = datetime.now().hour
+    now_hour = city_hour()
     records: list[dict] = []
     for index, base in enumerate(base_records):
         air = air_items[index]

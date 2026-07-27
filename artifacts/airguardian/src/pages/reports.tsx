@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { EvidenceReport } from "@/components/dashboard/EvidenceReport";
 import { Shell } from "@/components/layout/Shell";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/state";
 import { api } from "@/lib/api";
 import type { EvidenceReport as Report, Hotspot } from "@/types";
@@ -38,10 +38,10 @@ export default function ReportsPage() {
         <div className="mx-auto max-w-5xl space-y-5">
           <Card className="no-print">
             <CardHeader>
-              <h2 className="text-lg font-bold text-white">Select ward / station</h2>
+              <CardTitle>Select ward / station</CardTitle>
             </CardHeader>
             <CardContent>
-              <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)} className="w-full min-h-11 rounded-md border border-white/10 bg-[#0f172a] px-3 text-sm text-white">
+              <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)} className="w-full min-h-11 rounded-lg border border-white/12 bg-well px-3 text-sm text-ink transition focus:border-cyan/50 focus:outline-none focus:ring-2 focus:ring-cyan/25">
                 {hotspots.map((item) => (
                   <option key={item.id} value={item.id}>
                     {item.ward_name} - {item.primary_source}
@@ -50,7 +50,11 @@ export default function ReportsPage() {
               </select>
             </CardContent>
           </Card>
-          {report ? <EvidenceReport report={report} /> : <LoadingState label="Generating report..." />}
+          {report ? (
+            <EvidenceReport report={report} gridId={selectedId} />
+          ) : (
+            <LoadingState label="Generating report..." />
+          )}
         </div>
       )}
     </Shell>

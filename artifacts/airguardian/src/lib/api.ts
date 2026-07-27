@@ -38,5 +38,15 @@ export const api = {
     request<SimulationResult>("/api/simulate", { method: "POST", body: JSON.stringify(payload) }),
   generateAdvisory: (payload: { grid_id: string; language: string }) =>
     request<Advisory>("/api/advisory", { method: "POST", body: JSON.stringify(payload) }),
-  getReport: (id: string) => request<EvidenceReport>(`/api/report/${id}`)
+  getReport: (id: string) => request<EvidenceReport>(`/api/report/${id}`),
+  /** The PDF is rendered server-side, so this returns the raw file. */
+  getReportPdf: async (id: string): Promise<Blob> => {
+    const response = await fetch(`${API_URL}/api/report/${id}/pdf`, {
+      headers: { Accept: "application/pdf" }
+    });
+    if (!response.ok) {
+      throw new Error((await response.text()) || `Request failed: ${response.status}`);
+    }
+    return response.blob();
+  }
 };

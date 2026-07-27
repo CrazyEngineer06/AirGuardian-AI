@@ -10,11 +10,17 @@ from __future__ import annotations
 
 import json
 import math
+import time
 from datetime import datetime, timedelta
 from urllib.parse import quote
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
+# Overpass rejects the default urllib agent with HTTP 406.
+USER_AGENT = "AirGuardian-AI/1.0 (urban air quality dashboard)"
+# Enrichment runs inline on a cache miss, so it must not stall the request.
+# Twelve wards x two queries x a 20 s timeout is over eight minutes worst case.
+TOTAL_BUDGET_SECONDS = 25.0
 CONSTRUCTION_RADIUS_M = 1500
 INDUSTRIAL_RADIUS_M = 2000
 CACHE_HOURS = 24
@@ -60,11 +66,12 @@ def _polygon_area_m2(nodes: list[dict]) -> float:
 
 def _overpass_query(ql: str, timeout: int = 20) -> dict:
     data = quote(ql)
-    with urlopen(f"{OVERPASS_URL}?data={data}", timeout=timeout) as resp:
+    request = Request(f"{OVERPASS_URL}?data={data}", headers={"User-Agent": USER_AGENT})
+    with urlopen(request, timeout=timeout) as resp:
         return json.loads(resp.read().decode())
 
 
-def _construction_count(lat: float, lon: float) -> int:
+def _construction_count(lat: float, lon: float) -> int | None:
     ql = (
         f"[out:json][timeout:15];"
         f"("
@@ -78,10 +85,12 @@ def _construction_count(lat: float, lon: float) -> int:
         result = _overpass_query(ql)
         return int(result.get("elements", [{}])[0].get("tags", {}).get("total", 0))
     except Exception:
-        return 0
+        # None means "we don't know" — the caller must keep its existing value.
+        # Returning 0 here would silently assert "no construction anywhere".
+        return None
 
 
-def _industrial_area_m2(lat: float, lon: float) -> float:
+def _industrial_area_m2(lat: float, lon: float) -> float | None:
     ql = (
         f"[out:json][timeout:15];"
         f"("
@@ -97,7 +106,7 @@ def _industrial_area_m2(lat: float, lon: float) -> float:
             total += _polygon_area_m2(geom)
         return total
     except Exception:
-        return 0.0
+        return None
 
 
 # ---------------------------------------------------------------------------
@@ -106,7 +115,11 @@ def _industrial_area_m2(lat: float, lon: float) -> float:
 
 def fetch_osm_scores(records: list[dict]) -> dict[str, dict]:
     """
-    Returns {ward_id: {"construction_score": float, "industrial_score": float}}.
+    Returns {ward_id: {...}} for wards Overpass actually answered for.
+
+    A ward is omitted entirely when Overpass failed, so the caller keeps its
+    CSV baseline. Keys are also omitted individually: a successful query that
+    genuinely found nothing yields a 0.0 score, but a failed one yields no key.
     Cached for CACHE_HOURS.
     """
     expires_at = _cache["expires_at"]
@@ -117,24 +130,31 @@ def fetch_osm_scores(records: list[dict]) -> dict[str, dict]:
     ):
         return _cache["data"]
 
+    deadline = time.monotonic() + TOTAL_BUDGET_SECONDS
     data: dict[str, dict] = {}
     for record in records:
+        if time.monotonic() >= deadline:
+            # Out of budget: remaining wards simply keep their CSV baseline.
+            break
         ward_id = record["id"]
         lat, lon = record["lat"], record["lon"]
 
         construction_count = _construction_count(lat, lon)
         industrial_area = _industrial_area_m2(lat, lon)
 
-        construction_score = round(min(1.0, construction_count / MAX_CONSTRUCTION_SITES), 3)
-        industrial_score = round(min(1.0, industrial_area / MAX_INDUSTRIAL_AREA_M2), 3)
+        entry: dict = {}
+        if construction_count is not None:
+            entry["construction_score"] = round(min(1.0, construction_count / MAX_CONSTRUCTION_SITES), 3)
+            entry["construction_site_count"] = construction_count
+        if industrial_area is not None:
+            entry["industrial_score"] = round(min(1.0, industrial_area / MAX_INDUSTRIAL_AREA_M2), 3)
+            entry["industrial_area_m2"] = round(industrial_area)
 
-        data[ward_id] = {
-            "construction_score": construction_score,
-            "industrial_score": industrial_score,
-            "construction_site_count": construction_count,
-            "industrial_area_m2": round(industrial_area),
-        }
+        if entry:
+            data[ward_id] = entry
 
-    _cache["data"] = data
-    _cache["expires_at"] = datetime.now() + timedelta(hours=CACHE_HOURS)
+    # Don't cache a total wash-out for 24 hours — retry on the next request.
+    if data:
+        _cache["data"] = data
+        _cache["expires_at"] = datetime.now() + timedelta(hours=CACHE_HOURS)
     return data

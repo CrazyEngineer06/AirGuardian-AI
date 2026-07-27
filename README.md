@@ -16,12 +16,12 @@ AirGuardian AI is a real-time air quality command centre for Delhi, built for ci
 
 | Feature | Description |
 |---|---|
-| **Real-time AQI map** | 12 Delhi wards monitored live via Open-Meteo Air Quality API |
+| **Real-time AQI map** | 12 Delhi ward locations, refreshed live from the Open-Meteo Air Quality API (see [Data Sources](#data-sources) for the resolution caveat) |
 | **Source attribution** | AI scoring engine identifies whether pollution comes from traffic, construction dust, waste burning, industrial emissions, or weather stagnation |
 | **24-hour forecast** | Predictive AQI curve per ward using weather and historical patterns |
 | **Intervention copilot** | Ranked enforcement recommendations with priority scores |
 | **Citizen advisories** | Public-facing health alerts per ward and risk level |
-| **Evidence reports** | Printable PDF-ready reports for regulatory submissions |
+| **Evidence reports** | Server-rendered PDF download, plus copy / plain-text / print, for regulatory submissions |
 
 ---
 
@@ -41,15 +41,24 @@ Each score is normalised to a percentage. The highest becomes `primary_source`. 
 
 ### Data Sources
 
-| Field | Source | Update Frequency |
-|---|---|---|
-| PM2.5, PM10, NO₂, SO₂, CO, AQI | [Open-Meteo Air Quality API](https://open-meteo.com) | Every 10 minutes |
-| Wind speed, humidity, temperature | [Open-Meteo Weather API](https://open-meteo.com) | Every 10 minutes |
-| Road congestion (`road_density`) | [TomTom Traffic Flow API](https://developer.tomtom.com) | Every 15 minutes |
-| Construction sites (`construction_score`) | [OpenStreetMap Overpass API](https://overpass-api.de) | Every 24 hours |
-| Industrial zones (`industrial_score`) | [OpenStreetMap Overpass API](https://overpass-api.de) | Every 24 hours |
+| Field | Source | Live? | Refresh |
+|---|---|---|---|
+| PM2.5, PM10, NO₂, SO₂, CO, O₃, AQI | [Open-Meteo Air Quality API](https://open-meteo.com) | Yes | Upstream publishes hourly; app caches 10 min |
+| Wind speed, humidity, temperature | [Open-Meteo Weather API](https://open-meteo.com) | Yes | Upstream hourly; app caches 10 min |
+| Road congestion (`road_density`) | [TomTom Traffic Flow API](https://developer.tomtom.com) | Only with `TOMTOM_API_KEY` set | 15 min |
+| Construction sites (`construction_score`) | [OpenStreetMap Overpass API](https://overpass-api.de) | Best-effort | 24 hours |
+| Industrial zones (`industrial_score`) | [OpenStreetMap Overpass API](https://overpass-api.de) | Best-effort | 24 hours |
+| `fire_count` | `delhi_fire_hotspots.csv` | **No — static** | Never |
+| `school_count`, `hospital_count`, `population_risk_score` | `delhi_demo_aqi.csv` | **No — static** | Never |
+| Ward names and coordinates | `delhi_demo_aqi.csv` | **No — static** | Never |
 
-All external sources fall back to static CSV values on failure — the app never goes down due to an API outage.
+All external sources fall back to static CSV values on failure — the app never goes down due to an API outage. Every response carries a `provenance` block naming the actual source of each field, and the dashboard renders it, so a fallback is never mistaken for a live reading.
+
+#### Resolution caveat — read this before trusting ward-level differences
+
+Open-Meteo air quality is a **modelled ~11 km (0.1°) CAMS grid, not ground-sensor data from CPCB stations**. Delhi's 12 ward locations resolve to roughly 8 distinct grid cells, so several wards receive identical pollutant readings — ITO, RK Puram, Connaught Place, and Lajpat Nagar share one cell; Punjabi Bagh and Rohini share another.
+
+Ward-to-ward variation visible in the UI therefore comes largely from the **static** per-ward columns (`road_density`, `industrial_score`, `construction_score`, `fire_count`, `population_risk_score`), not from measured differences in air quality. Treat the map as "live city-scale AQI, ward-scale context" rather than per-ward measurement. Wiring in the CPCB/CAAQMS station feed is the correct fix and is tracked under [Limitations & Roadmap](#limitations--roadmap).
 
 ---
 
@@ -73,6 +82,8 @@ All external sources fall back to static CSV values on failure — the app never
 └──────────────────┘   │  /api/recommendations/{id}    │
                        │  /api/simulation              │
                        │  /api/advisory                │
+                       │  /api/report/{id}             │
+                       │  /api/report/{id}/pdf         │
                        │  /api/healthz                 │
                        └──────────────┬────────────────┘
                                       │
@@ -158,7 +169,9 @@ This regenerates React Query hooks (`lib/api-client-react`) and Zod schemas (`li
 
 - **No ML black box** — The attribution engine is a transparent formula. City officers can understand and challenge it.
 - **Graceful fallback everywhere** — Every real-time data source has a CSV fallback. The app never fails silently.
-- **Open-Meteo is free with no key** — The core AQI readings require zero credentials and have no rate limit.
+- **Open-Meteo is free with no key** — The core AQI readings require zero credentials and have no rate limit. The trade-off is grid resolution, documented above.
+- **Provenance travels with the data** — every field that can silently degrade to a CSV baseline reports which source it actually came from, and the UI shows it. A dashboard that can't distinguish a live reading from a frozen one is worse than no dashboard.
+- **All city-local time is Asia/Kolkata** — rush-hour, night-burning, and forecast timestamps go through `services/clock.py`. A naive `datetime.now()` on a UTC host puts every hour-of-day decision 5.5 hours out.
 - **TomTom free tier** — 2,500 req/day. At 12 wards × 15-min refresh = 1,152 req/day, well within limits.
 - **OSM for static enrichment** — Construction and industrial zone data changes daily, not hourly, so a 24-hr cache is accurate enough and keeps Overpass API load minimal.
 
@@ -179,7 +192,10 @@ This regenerates React Query hooks (`lib/api-client-react`) and Zod schemas (`li
 
 ## Limitations & Roadmap
 
-- **Construction score from OSM** — OSM tags for active construction in Delhi are sparse. A more accurate source would be Delhi MCD building permit feeds or Sentinel-2 satellite change detection.
+- **Ward-level AQI is interpolated, not measured** — the ~11 km CAMS grid cannot resolve individual wards (see the resolution caveat above). The right fix is the CPCB CAAQMS station feed, which has ~40 real monitors across Delhi.
+- **`fire_count` is static** — it drives the entire Waste Burning attribution but never changes. NASA FIRMS (VIIRS/MODIS active fire) offers a free API with a 3-hour latency and is the obvious replacement.
+- **Construction score from OSM** — OSM tags for active construction in Delhi are sparse; Overpass is also frequently rate-limited or timing out, in which case the CSV baseline is kept and labelled as such. A more accurate source would be Delhi MCD building permit feeds or Sentinel-2 satellite change detection.
+- **Forecast is a heuristic, not a trained model** — `forecast_service.py` is a hand-tuned emissions/ventilation formula. It has never been backtested against observed AQI, so the confidence bands are illustrative rather than statistical.
 - **Static ward boundaries** — Ward geometry is from a geojson file. A live administrative boundary API would allow dynamic ward changes.
 - **No authentication** — Designed as an internal tool. Adding Clerk or Replit Auth is the next step for multi-user deployments.
 - **Mobile app** — A native Android/iOS companion app for field officers is the most impactful next feature.

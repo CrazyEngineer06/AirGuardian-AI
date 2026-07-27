@@ -1,46 +1,55 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AQIMap } from "@/components/dashboard/AQIMap";
 import { CitySummaryCards } from "@/components/dashboard/CitySummaryCards";
+import { DataProvenance } from "@/components/dashboard/DataProvenance";
+import { FreshnessBar } from "@/components/dashboard/FreshnessBar";
+import { useAutoRefresh } from "@/hooks/use-auto-refresh";
 import { ForecastChart } from "@/components/dashboard/ForecastChart";
 import { HotspotTable } from "@/components/dashboard/HotspotTable";
 import { RecommendationPanel } from "@/components/dashboard/RecommendationPanel";
 import { SourceAttributionCard } from "@/components/dashboard/SourceAttributionCard";
 import { Shell } from "@/components/layout/Shell";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/state";
 import { api } from "@/lib/api";
 import type { Attribution, DashboardSummary, ForecastPoint, Hotspot, Recommendation } from "@/types";
 
-export default function DashboardPage() {
-  const [summary, setSummary] = useState<DashboardSummary | null>(null);
-  const [hotspots, setHotspots] = useState<Hotspot[]>([]);
-  const [selectedId, setSelectedId] = useState("anand_vihar");
-  const [forecast, setForecast] = useState<ForecastPoint[]>([]);
-  const [attribution, setAttribution] = useState<Attribution | null>(null);
-  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
-  const [error, setError] = useState("");
+type CityData = { summary: DashboardSummary; hotspots: Hotspot[] };
+type WardData = { forecast: ForecastPoint[]; attribution: Attribution; recommendations: Recommendation[] };
 
-  useEffect(() => {
-    Promise.all([api.getDashboardSummary(), api.getHotspots()])
-      .then(([summaryData, hotspotData]) => {
-        setSummary(summaryData);
-        setHotspots(hotspotData);
-        setSelectedId(hotspotData[0]?.id || "anand_vihar");
-      })
-      .catch((err: Error) => setError(err.message));
+export default function DashboardPage() {
+  const [selectedId, setSelectedId] = useState("");
+
+  const loadCity = useCallback(async (): Promise<CityData> => {
+    const [summary, hotspots] = await Promise.all([api.getDashboardSummary(), api.getHotspots()]);
+    return { summary, hotspots };
   }, []);
 
+  const city = useAutoRefresh<CityData>(loadCity);
+  const summary = city.data?.summary ?? null;
+  const hotspots = city.data?.hotspots ?? [];
+
+  // Keep the initial selection in sync with the first payload, but never
+  // override a ward the operator has since clicked.
   useEffect(() => {
-    if (!selectedId) return;
-    Promise.all([api.getForecast(selectedId), api.getAttribution(selectedId), api.getRecommendations(selectedId)])
-      .then(([forecastData, attributionData, recommendationData]) => {
-        setForecast(forecastData);
-        setAttribution(attributionData);
-        setRecommendations(recommendationData);
-      })
-      .catch((err: Error) => setError(err.message));
+    if (!selectedId && hotspots.length > 0) setSelectedId(hotspots[0].id);
+  }, [hotspots, selectedId]);
+
+  const loadWard = useCallback(async (): Promise<WardData> => {
+    const [forecast, attribution, recommendations] = await Promise.all([
+      api.getForecast(selectedId),
+      api.getAttribution(selectedId),
+      api.getRecommendations(selectedId)
+    ]);
+    return { forecast, attribution, recommendations };
   }, [selectedId]);
 
+  const ward = useAutoRefresh<WardData>(loadWard, [selectedId], undefined, Boolean(selectedId));
+  const forecast = ward.data?.forecast ?? [];
+  const attribution = ward.data?.attribution ?? null;
+  const recommendations = ward.data?.recommendations ?? [];
+
+  const error = city.error || ward.error;
   const selected = hotspots.find((spot) => spot.id === selectedId) || hotspots[0];
 
   return (
@@ -50,21 +59,35 @@ export default function DashboardPage() {
         <LoadingState />
       ) : (
         <div className="space-y-5">
-          <CitySummaryCards summary={summary} />
-          <div className="grid gap-5 xl:grid-cols-[1.35fr_0.9fr]">
-            <Card>
+          <div className="reveal reveal-1">
+          <FreshnessBar
+            lastUpdated={city.lastUpdated}
+            refreshing={city.refreshing}
+            live={Boolean(summary.live_data)}
+            observedAt={selected?.observed_at}
+            onRefresh={() => {
+              city.refresh();
+              ward.refresh();
+            }}
+          />
+          </div>
+          <div className="reveal reveal-2">
+            <CitySummaryCards summary={summary} />
+          </div>
+          <div className="reveal reveal-3 grid gap-5 xl:grid-cols-[1.35fr_0.9fr]">
+            <Card className="flex flex-col">
               <CardHeader>
-                <h2 className="text-lg font-bold text-white">Map-based hotspot visualization</h2>
-                <p className="text-sm text-slate-400">Click any marker to update the details, forecast, and action plan.</p>
+                <CardTitle>Hotspot map</CardTitle>
+                <CardDescription>Click any marker to update the details, forecast, and action plan.</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="flex flex-1 flex-col">
                 <AQIMap hotspots={hotspots} selectedId={selectedId} onSelect={setSelectedId} />
               </CardContent>
             </Card>
             <Card>
               <CardHeader>
-                <h2 className="text-lg font-bold text-white">Selected ward</h2>
-                <p className="text-sm text-slate-400">{selected?.ward_name}</p>
+                <CardTitle>Selected ward</CardTitle>
+                <CardDescription>{selected?.ward_name}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {selected ? (
@@ -83,28 +106,38 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
           </div>
-          <div className="grid gap-5 xl:grid-cols-[1fr_0.9fr]">
-            <Card>
+          <div className="reveal reveal-4 grid gap-5 xl:grid-cols-[1fr_0.9fr]">
+            <Card className="flex flex-col">
               <CardHeader>
-                <h2 className="text-lg font-bold text-white">24-hour AQI forecast</h2>
+                <CardTitle>24-hour AQI forecast</CardTitle>
+                <CardDescription>{selected?.ward_name} — heuristic projection with a confidence range.</CardDescription>
               </CardHeader>
-              <CardContent>{forecast.length ? <ForecastChart forecast={forecast} /> : <LoadingState label="Loading forecast..." />}</CardContent>
+              <CardContent className="flex flex-1 flex-col">
+                {forecast.length ? <ForecastChart forecast={forecast} /> : <LoadingState label="Loading forecast..." />}
+              </CardContent>
             </Card>
             <Card>
               <CardHeader>
-                <h2 className="text-lg font-bold text-white">Top enforcement actions</h2>
+                <CardTitle>Top enforcement actions</CardTitle>
+                <CardDescription>Ranked by severity, confidence, exposure, impact, and feasibility.</CardDescription>
               </CardHeader>
               <CardContent>{recommendations.length ? <RecommendationPanel recommendations={recommendations} /> : <LoadingState label="Loading recommendations..." />}</CardContent>
             </Card>
           </div>
-          <Card>
+          <Card className="reveal reveal-5">
             <CardHeader>
-              <h2 className="text-lg font-bold text-white">Hotspot priority table</h2>
+              <CardTitle>Hotspot priority table</CardTitle>
+              <CardDescription>All 12 monitored wards, highest priority first.</CardDescription>
             </CardHeader>
             <CardContent>
               <HotspotTable hotspots={hotspots} selectedId={selectedId} onSelect={setSelectedId} />
             </CardContent>
           </Card>
+          {summary.provenance ? (
+            <div className="reveal reveal-5">
+              <DataProvenance provenance={summary.provenance} />
+            </div>
+          ) : null}
         </div>
       )}
     </Shell>
@@ -113,9 +146,9 @@ export default function DashboardPage() {
 
 function Info({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-md bg-white/5 p-3">
-      <p className="text-xs uppercase text-slate-400">{label}</p>
-      <p className="mt-1 font-bold text-white">{value}</p>
+    <div className="rounded-lg border border-white/6 bg-white/4 p-3">
+      <p className="eyebrow">{label}</p>
+      <p className="mt-1.5 font-semibold leading-tight text-ink">{value}</p>
     </div>
   );
 }

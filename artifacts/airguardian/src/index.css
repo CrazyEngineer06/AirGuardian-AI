@@ -3,77 +3,102 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* AirGuardian AI dark navy theme */
+/* AirGuardian AI — deep-space command centre theme (dark only) */
 @theme inline {
-  /* Custom brand colors */
-  --color-navy: #0D1B2A;
-  --color-panel: #111827;
+  /* Surfaces, darkest to lightest */
+  --color-void: #070C16;      /* page plane */
+  --color-navy: #0A1120;      /* app background */
+  --color-panel: #0E1626;     /* card surface — charts render on this */
+  --color-raised: #141E33;    /* elevated / hover */
+  --color-well: #060A12;      /* inset wells, sidebar */
+
+  /* Brand accents */
   --color-cyan: #06B6D4;
+  --color-cyan-soft: #67E8F9;
   --color-blue: #2563EB;
+  --color-violet: #7C6BF5;
+
+  /* Chart series — validated for this dark surface, see index.css notes */
+  --color-series-1: #22A5C4;
+  --color-series-2: #D97706;
+
+  /* AQI band scale (CPCB semantic heat — do not re-theme) */
   --color-green: #22C55E;
   --color-yellow: #EAB308;
   --color-orange: #F97316;
   --color-red: #EF4444;
   --color-purple: #8B5CF6;
 
+  /* Ink */
+  --color-ink: #F1F6FC;
+  --color-ink-2: #A9BAD0;
+  --color-ink-3: #6F8299;
+
   /* Semantic tokens (dark-first, app is always dark) */
-  --color-background: #0D1B2A;
-  --color-foreground: #e5edf6;
-  --color-border: rgba(255,255,255,0.10);
-  --color-input: rgba(255,255,255,0.15);
+  --color-background: #0A1120;
+  --color-foreground: #F1F6FC;
+  --color-border: rgba(148,180,220,0.12);
+  --color-input: rgba(148,180,220,0.18);
   --color-ring: #06B6D4;
 
-  --color-card: #111827;
-  --color-card-foreground: #e5edf6;
+  --color-card: #0E1626;
+  --color-card-foreground: #F1F6FC;
 
-  --color-popover: #111827;
-  --color-popover-foreground: #e5edf6;
+  --color-popover: #141E33;
+  --color-popover-foreground: #F1F6FC;
 
   --color-primary: #06B6D4;
   --color-primary-foreground: #000000;
 
-  --color-secondary: rgba(255,255,255,0.07);
-  --color-secondary-foreground: #e5edf6;
+  --color-secondary: rgba(148,180,220,0.08);
+  --color-secondary-foreground: #F1F6FC;
 
-  --color-muted: rgba(255,255,255,0.05);
-  --color-muted-foreground: #94a3b8;
+  --color-muted: rgba(148,180,220,0.06);
+  --color-muted-foreground: #A9BAD0;
 
-  --color-accent: rgba(255,255,255,0.07);
-  --color-accent-foreground: #e5edf6;
+  --color-accent: rgba(148,180,220,0.09);
+  --color-accent-foreground: #F1F6FC;
 
   --color-destructive: #EF4444;
   --color-destructive-foreground: #ffffff;
 
-  --color-sidebar: #081421;
-  --color-sidebar-foreground: #e5edf6;
-  --color-sidebar-border: rgba(255,255,255,0.10);
+  --color-sidebar: #060A12;
+  --color-sidebar-foreground: #F1F6FC;
+  --color-sidebar-border: rgba(148,180,220,0.12);
   --color-sidebar-primary: #06B6D4;
-  --color-sidebar-primary-foreground: #000000;
-  --color-sidebar-accent: rgba(255,255,255,0.07);
-  --color-sidebar-accent-foreground: #e5edf6;
+  --color-sidebar-primary-foreground: #04141A;
+  --color-sidebar-accent: rgba(148,180,220,0.09);
+  --color-sidebar-accent-foreground: #F1F6FC;
   --color-sidebar-ring: #06B6D4;
 
-  --color-chart-1: #06B6D4;
-  --color-chart-2: #2563EB;
-  --color-chart-3: #22C55E;
-  --color-chart-4: #EAB308;
-  --color-chart-5: #F97316;
+  --color-chart-1: #22A5C4;
+  --color-chart-2: #D97706;
+  --color-chart-3: #7C6BF5;
+  --color-chart-4: #22C55E;
+  --color-chart-5: #E87BA4;
 
-  --font-sans: 'Inter', system-ui, sans-serif;
+  /* Two faces, two jobs: Space Grotesk for headings and labels, Inter for
+     running text. Numerals stay in Inter/mono so figures never wear a
+     display face. */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
   --font-serif: Georgia, serif;
-  --font-mono: Menlo, monospace;
-  --radius: 0.5rem;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
 
-  /* Custom shadow */
-  --shadow-glow: 0 0 0 1px rgba(6,182,212,0.18), 0 18px 50px rgba(0,0,0,0.28);
+  --radius: 0.75rem;
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 6px);
+
+  --shadow-glow: 0 0 0 1px rgba(6,182,212,0.16), 0 18px 50px rgba(0,0,0,0.45);
+  --shadow-panel: 0 1px 0 rgba(255,255,255,0.04) inset, 0 24px 60px -20px rgba(0,0,0,0.75);
+  --shadow-lift: 0 1px 0 rgba(255,255,255,0.06) inset, 0 32px 70px -24px rgba(0,0,0,0.85);
 }
 
 :root {
   color-scheme: dark;
+  scrollbar-color: rgba(148,180,220,0.22) transparent;
 }
 
 * {
@@ -82,60 +107,286 @@
 
 @layer base {
   * {
-    border-color: rgba(255,255,255,0.10);
+    border-color: rgba(148,180,220,0.12);
   }
   body {
-    background: #0D1B2A;
-    color: #e5edf6;
+    /* Two wide, very low-opacity radial washes keep the flat navy from
+       reading as dead space without competing with any chart. */
+    background:
+      radial-gradient(1200px 620px at 12% -8%, rgba(6,182,212,0.10), transparent 60%),
+      radial-gradient(1000px 560px at 92% 4%, rgba(124,107,245,0.09), transparent 62%),
+      #0A1120;
+    background-attachment: fixed;
+    color: #F1F6FC;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     margin: 0;
+  }
+
+  /* Headings wear the display face; running text stays in Inter. */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.018em;
+    color: #F1F6FC;
+  }
+
+  ::selection {
+    background: rgba(6,182,212,0.32);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(148,180,220,0.20);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148,180,220,0.34); background-clip: content-box; }
+}
+
+@layer utilities {
+  /* Small caps-y section label used above panels and in the sidebar. */
+  .eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+
+  /* Figures: proportional by default, tabular only where they must align. */
+  .numeric { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
+
+  .text-gradient {
+    background: linear-gradient(100deg, #F1F6FC 0%, #67E8F9 48%, #7C6BF5 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Hairline gradient edge that reads as a lit top bevel on panels. */
+  .edge-lit {
+    position: relative;
+  }
+  .edge-lit::before {
+    content: '';
+    position: absolute;
+    inset-inline: 12%;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(103,232,249,0.55), transparent);
+    pointer-events: none;
+  }
+
+  .grid-texture {
+    background-image:
+      linear-gradient(rgba(148,180,220,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,180,220,0.045) 1px, transparent 1px);
+    background-size: 52px 52px;
+  }
+
+  @keyframes pulse-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(6,182,212,0.45); }
+    70%  { box-shadow: 0 0 0 9px rgba(6,182,212,0); }
+    100% { box-shadow: 0 0 0 0 rgba(6,182,212,0); }
+  }
+  .pulse-dot { animation: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+  /* Entrance: panels rise into place once, staggered down the page. */
+  @keyframes reveal-up {
+    from { opacity: 0; transform: translate3d(0, 14px, 0); }
+    to   { opacity: 1; transform: none; }
+  }
+  .reveal {
+    animation: reveal-up 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .reveal-1 { animation-delay: 60ms; }
+  .reveal-2 { animation-delay: 130ms; }
+  .reveal-3 { animation-delay: 200ms; }
+  .reveal-4 { animation-delay: 270ms; }
+  .reveal-5 { animation-delay: 340ms; }
+
+  /* Light sweep across a surface — used on primary buttons and the hero card. */
+  @keyframes sheen-sweep {
+    from { transform: translateX(-120%) skewX(-18deg); }
+    to   { transform: translateX(220%) skewX(-18deg); }
+  }
+  .sheen { position: relative; overflow: hidden; isolation: isolate; }
+  .sheen::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    width: 42%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.30), transparent);
+    transform: translateX(-120%) skewX(-18deg);
+    pointer-events: none;
+  }
+  .sheen:hover::after { animation: sheen-sweep 850ms ease-out; }
+
+  /* Skeleton/loading shimmer. */
+  @keyframes shimmer-slide {
+    from { background-position: -180% 0; }
+    to   { background-position: 180% 0; }
+  }
+  .shimmer {
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(148,180,220,0.14) 45%,
+      rgba(148,180,220,0.14) 55%,
+      transparent 100%
+    );
+    background-size: 180% 100%;
+    animation: shimmer-slide 1.6s linear infinite;
+  }
+
+  /* Slow drift on the hero's background washes. */
+  @keyframes aurora-drift {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50%      { transform: translate3d(3%, -4%, 0) scale(1.09); }
+  }
+  .aurora { animation: aurora-drift 17s ease-in-out infinite; }
+  .aurora-slow { animation: aurora-drift 23s ease-in-out infinite reverse; }
+
+  /* Panels rise slightly toward the pointer. */
+  .lift {
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease, box-shadow 260ms ease;
+    will-change: transform;
+  }
+  .lift:hover { transform: translate3d(0, -3px, 0); }
+
+  /* One global switch: anyone who asks for less motion gets none of it. */
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-dot,
+    .reveal,
+    .sheen:hover::after,
+    .shimmer,
+    .aurora,
+    .aurora-slow,
+    .aqi-pin-selected {
+      animation: none !important;
+    }
+    .reveal { opacity: 1; transform: none; }
+    .lift { transition: border-color 260ms ease; }
+    .lift:hover { transform: none; }
   }
 }
 
-/* Leaflet map overrides */
+/* Leaflet map overrides — the map panel is intentionally light, so its own
+   chrome stays light too rather than inheriting the dark app tokens. */
 .leaflet-container {
   width: 100%;
   height: 100%;
-  background: #0f172a;
+  background: #eef2f6;
+  font-family: var(--font-sans);
 }
 
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
-  background: #0f172a;
-  color: #e5edf6;
-  border: 1px solid rgba(255,255,255,0.12);
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid rgba(15,23,42,0.12);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px -12px rgba(15,23,42,0.4);
 }
 
+.leaflet-control-zoom a {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: rgba(15,23,42,0.14) !important;
+}
+.leaflet-control-zoom a:hover { background: #f1f5f9 !important; }
+.leaflet-control-attribution {
+  background: rgba(255,255,255,0.82) !important;
+  color: #475569 !important;
+}
+.leaflet-control-attribution a { color: #0f172a !important; }
+
+/* Markers: lift on hover, and the selected pin breathes so the eye can find
+   it after a click elsewhere on the page. */
+.aqi-pin {
+  transition: filter 180ms ease, opacity 180ms ease;
+  cursor: pointer;
+}
+.aqi-pin:hover {
+  filter: drop-shadow(0 4px 8px rgba(15,23,42,0.45)) brightness(1.08);
+}
+
+@keyframes pin-breathe {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(14,116,144,0)); }
+  50%      { filter: drop-shadow(0 0 7px rgba(14,116,144,0.95)); }
+}
+.aqi-pin-selected {
+  animation: pin-breathe 2.6s ease-in-out infinite;
+}
+
+/* AQI markers carry near-black glyphs: white on the green/yellow/orange
+   band colours measures 1.9–2.8:1, which is unreadable. */
 .aqi-marker {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 2px solid #f8fafc;
+  width: 30px;
+  height: 30px;
+  border: 2px solid rgba(255,255,255,0.85);
   border-radius: 999px;
-  color: #fff;
+  color: #0A0F1A;
+  font-family: var(--font-sans);
   font-size: 11px;
-  font-weight: 800;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
 }
 
-/* Print styles */
-.print-report {
-  color: #0f172a;
+.aqi-marker-selected {
+  outline: 2px solid #67E8F9;
+  outline-offset: 3px;
 }
 
+/* Print styles — the report is the one surface that goes to paper, so it
+   inverts to dark-on-white and drops every dark-theme tint. */
 @media print {
   body {
-    background: white;
+    background: #ffffff !important;
     color: #0f172a;
   }
   .no-print {
     display: none !important;
   }
   .print-report {
-    background: white !important;
+    background: #ffffff !important;
+    background-image: none !important;
     color: #0f172a !important;
+    border-color: #cbd5e1 !important;
     box-shadow: none !important;
+  }
+  .print-report * {
+    color: #0f172a !important;
+    background-image: none !important;
+  }
+  .print-report .eyebrow {
+    color: #475569 !important;
+  }
+  .print-report section,
+  .print-report li,
+  .print-report .rounded-lg,
+  .print-report .rounded-xl {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+  }
+  /* Keep the AQI chips readable: their inline background survives, and the
+     near-black chip ink is already correct on paper. */
+  .print-report [style*="background-color"] {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

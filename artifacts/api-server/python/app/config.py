@@ -13,6 +13,9 @@ class Settings(BaseModel):
     # Open-Meteo (real-time AQI)
     realtime_aqi_enabled: bool = os.getenv("REALTIME_AQI_ENABLED", "true").lower() == "true"
     realtime_cache_seconds: int = int(os.getenv("REALTIME_CACHE_SECONDS", "600"))
+    # Shorter TTL when a fetch failed, so the app recovers quickly instead of
+    # serving the static CSV baseline for a full live cache period.
+    fallback_cache_seconds: int = int(os.getenv("FALLBACK_CACHE_SECONDS", "60"))
     aqi_provider: str = os.getenv("AQI_PROVIDER", "openmeteo")
     open_meteo_air_url: str = "https://air-quality-api.open-meteo.com/v1/air-quality"
     open_meteo_weather_url: str = "https://api.open-meteo.com/v1/forecast"

@@ -1,5 +1,6 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 
+from app.services.clock import city_now
 from app.services.data_loader import get_location
 
 
@@ -14,7 +15,7 @@ def _rush_factor(hour: int) -> float:
 
 
 def forecast_for_record(record: dict) -> list[dict]:
-    now = datetime.now().replace(minute=0, second=0, microsecond=0)
+    now = city_now().replace(minute=0, second=0, microsecond=0)
     points: list[dict] = []
     baseline = int(record["current_aqi"])
     emissions = (
