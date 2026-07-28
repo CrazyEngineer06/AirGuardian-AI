@@ -20,14 +20,14 @@ export function aqiBand(aqi: number) {
   return "Severe";
 }
 
-/** Tailwind classes tinting a surface with the band colour, for text on a dark panel. */
-export function aqiTint(aqi: number) {
-  if (aqi <= 50) return "border-green/30 bg-green/12 text-green";
-  if (aqi <= 100) return "border-yellow/30 bg-yellow/12 text-yellow";
-  if (aqi <= 200) return "border-orange/30 bg-orange/12 text-orange";
-  if (aqi <= 300) return "border-red/35 bg-red/12 text-red";
-  return "border-purple/35 bg-purple/12 text-purple";
-}
+/** The published scale, for the reference table on the landing page. */
+export const AQI_SCALE = [
+  { band: "Good", range: "0 – 50", at: 25, health: "Air quality is satisfactory; pollution poses little or no risk." },
+  { band: "Satisfactory", range: "51 – 100", at: 75, health: "Minor breathing discomfort for unusually sensitive people." },
+  { band: "Poor", range: "101 – 200", at: 150, health: "Breathing discomfort for people with lung or heart disease." },
+  { band: "Very Poor", range: "201 – 300", at: 250, health: "Respiratory illness on prolonged exposure; avoid outdoor exertion." },
+  { band: "Severe", range: "301+", at: 350, health: "Serious health effects for everyone; outdoor activity should stop." }
+];
 
 export function formatHour(timestamp: string) {
   return new Intl.DateTimeFormat("en-IN", { hour: "numeric", hour12: true }).format(new Date(timestamp));

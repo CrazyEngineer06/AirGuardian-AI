@@ -51,3 +51,6 @@ Thumbs.db
 # Python bytecode
 __pycache__/
 *.py[cod]
+
+# Local Python environment (Replit installs packages via Nix, not a venv)
+.venv/

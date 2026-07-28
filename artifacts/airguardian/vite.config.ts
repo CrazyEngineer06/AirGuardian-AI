@@ -27,6 +27,21 @@ if (!basePath) {
   );
 }
 
+/**
+ * On Replit the platform proxies /api to the api-server artifact, so Vite must
+ * not touch it. Running locally there is no such proxy: /api falls through to
+ * the SPA fallback and every request resolves to index.html, which surfaces as
+ * "Unexpected token '<'" when the client parses it as JSON.
+ *
+ * Setting API_PROXY_TARGET (e.g. http://127.0.0.1:8000) forwards /api to the
+ * FastAPI server. Unset — as it is on Replit — nothing changes.
+ */
+const apiProxyTarget = process.env.API_PROXY_TARGET;
+
+const proxy = apiProxyTarget
+  ? { '/api': { target: apiProxyTarget, changeOrigin: true } }
+  : undefined;
+
 export default defineConfig({
   base: basePath,
   plugins: [
@@ -69,6 +84,7 @@ export default defineConfig({
     strictPort: true,
     host: '0.0.0.0',
     allowedHosts: true,
+    proxy,
     fs: {
       strict: true,
     },
@@ -77,5 +93,6 @@ export default defineConfig({
     port,
     host: '0.0.0.0',
     allowedHosts: true,
+    proxy,
   },
 });

@@ -12,12 +12,12 @@ export function HotspotTable({
   onSelect: (id: string) => void;
 }) {
   return (
-    <div className="-mx-5 overflow-x-auto px-5">
-      <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+    <div className="-mx-5 -my-4 overflow-x-auto">
+      <table className="w-full min-w-[780px] border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-white/10">
+          <tr className="border-b border-line bg-mist">
             {["Rank", "Location", "Current", "Forecast", "Likely source", "Priority", "First action"].map((head) => (
-              <th key={head} scope="col" className="eyebrow whitespace-nowrap py-2.5 pr-4 font-semibold">
+              <th key={head} scope="col" className="eyebrow whitespace-nowrap px-4 py-2.5 first:pl-5 last:pr-5">
                 {head}
               </th>
             ))}
@@ -38,16 +38,16 @@ export function HotspotTable({
                     onSelect(spot.id);
                   }
                 }}
-                className={`cursor-pointer border-b border-white/5 transition-colors ${
-                  selected ? "bg-cyan/8" : "hover:bg-white/4"
+                className={`cursor-pointer border-b border-line transition-colors last:border-0 ${
+                  selected ? "bg-brand-soft" : "hover:bg-mist"
                 }`}
               >
-                <td className="relative py-3 pr-4">
-                  {selected ? <span className="absolute inset-y-0 left-0 w-[2px] rounded-full bg-cyan" /> : null}
+                <td className="relative px-4 py-3 pl-5">
+                  {selected ? <span className="absolute inset-y-0 left-0 w-[3px] bg-brand" /> : null}
                   <span className="numeric text-ink-3">{index + 1}</span>
                 </td>
-                <td className="py-3 pr-4 font-medium text-ink">{spot.ward_name}</td>
-                <td className="py-3 pr-4">
+                <td className="px-4 py-3 font-medium text-ink">{spot.ward_name}</td>
+                <td className="px-4 py-3">
                   <span
                     className="numeric inline-block min-w-11 rounded-md px-2 py-1 text-center text-xs font-bold"
                     style={{ backgroundColor: aqiColor(spot.current_aqi), color: AQI_CHIP_INK }}
@@ -55,10 +55,10 @@ export function HotspotTable({
                     {spot.current_aqi}
                   </span>
                 </td>
-                <td className="numeric py-3 pr-4 text-ink-2">{spot.forecast_aqi}</td>
-                <td className="py-3 pr-4 text-ink-2">{spot.primary_source}</td>
-                <td className="numeric py-3 pr-4 font-semibold text-cyan-soft">{spot.priority_score}</td>
-                <td className="max-w-64 py-3 pr-2 text-ink-2">
+                <td className="numeric px-4 py-3 text-ink-2">{spot.forecast_aqi}</td>
+                <td className="px-4 py-3 text-ink-2">{spot.primary_source}</td>
+                <td className="numeric px-4 py-3 font-semibold text-ink">{spot.priority_score}</td>
+                <td className="max-w-64 px-4 py-3 pr-5 text-ink-2">
                   <span className="inline-flex items-center gap-1.5">
                     {spot.recommended_action}
                     <ArrowUpRight size={13} className="shrink-0 text-ink-3" />

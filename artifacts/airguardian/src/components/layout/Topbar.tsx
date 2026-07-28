@@ -1,33 +1,63 @@
-import { Activity, Clock, RadioTower } from "lucide-react";
+import { BarChart3, Bot, FileText, MapPin } from "lucide-react";
+import { Link, useLocation } from "wouter";
 
-const chips = [
-  { icon: RadioTower, label: "Realtime AQI feed" },
-  { icon: Activity, label: "12 Delhi wards" },
-  { icon: Clock, label: "24h forecast" }
+const links = [
+  { href: "/dashboard", label: "Dashboard", icon: BarChart3 },
+  { href: "/copilot", label: "Copilot", icon: Bot },
+  { href: "/reports", label: "Reports", icon: FileText }
 ];
 
-export function Topbar({ title, subtitle }: { title: string; subtitle: string }) {
+/** Wordmark — used in the header and on the landing page. */
+export function Wordmark() {
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-white/8 bg-navy/70 backdrop-blur-xl">
-      <div className="flex flex-col justify-between gap-4 px-4 py-5 md:flex-row md:items-end md:px-7">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-ink md:text-[1.75rem]">{title}</h1>
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink-2">{subtitle}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {chips.map((chip) => {
-            const Icon = chip.icon;
+    <Link href="/" className="flex shrink-0 items-center gap-2.5">
+      <span className="grid size-8 place-items-center rounded-md bg-brand text-[0.8125rem] font-bold text-white">
+        AG
+      </span>
+      <span className="text-[1.0625rem] font-semibold tracking-tight text-ink">AirGuardian</span>
+    </Link>
+  );
+}
+
+/**
+ * Global header: wordmark, three sections, and the city the data covers.
+ * Horizontal because the app only has three places to be — a permanent rail
+ * is a lot of furniture for three links.
+ */
+export function Topbar() {
+  const [pathname] = useLocation();
+
+  return (
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-surface">
+      <div className="mx-auto flex h-14 max-w-[86rem] items-center gap-4 px-4 md:gap-6 md:px-6">
+        <Wordmark />
+
+        <nav className="flex h-full items-stretch gap-1 overflow-x-auto">
+          {links.map((link) => {
+            const Icon = link.icon;
+            const active = pathname === link.href;
             return (
-              <span
-                key={chip.label}
-                className="inline-flex items-center gap-2 rounded-full border border-white/8 bg-white/4 px-3 py-1.5 text-xs font-medium text-ink-2"
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-2.5 text-sm font-medium transition-colors md:px-3 ${
+                  active
+                    ? "border-brand text-brand"
+                    : "border-transparent text-ink-2 hover:border-line-2 hover:text-ink"
+                }`}
               >
-                <Icon size={13} className="text-cyan-soft" />
-                {chip.label}
-              </span>
+                <Icon size={16} />
+                {link.label}
+              </Link>
             );
           })}
-        </div>
+        </nav>
+
+        <span className="ml-auto hidden items-center gap-1.5 rounded-full border border-line bg-mist px-3 py-1.5 text-xs font-medium text-ink-2 sm:inline-flex">
+          <MapPin size={13} className="text-ink-3" />
+          Delhi · 12 wards
+        </span>
       </div>
     </header>
   );

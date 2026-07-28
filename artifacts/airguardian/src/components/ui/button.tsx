@@ -9,18 +9,18 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "sheen bg-gradient-to-r from-cyan to-blue text-[#04141A] shadow-[0_8px_24px_-10px_rgba(6,182,212,0.7)] hover:brightness-110 active:scale-[0.98]",
+          "bg-brand text-white hover:bg-brand-2",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
-          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
+          "border border-line-2 bg-surface text-ink hover:bg-mist",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
+          "border border-line bg-surface text-ink hover:bg-mist",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-9 px-4 py-2",
+        default: "h-10 px-4 py-2",
         sm: "h-8 rounded-md px-3 text-xs",
         lg: "h-10 rounded-md px-8",
         icon: "h-9 w-9",

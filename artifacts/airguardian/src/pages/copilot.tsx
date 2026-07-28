@@ -9,6 +9,8 @@ import { Shell } from "@/components/layout/Shell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/state";
 import { api } from "@/lib/api";
+import { AQI_CHIP_INK, aqiColor } from "@/lib/aqi";
+import { fieldClass } from "@/lib/utils";
 import type { Attribution, Hotspot, Recommendation } from "@/types";
 
 type WardData = { attribution: Attribution; recommendations: Recommendation[] };
@@ -44,8 +46,7 @@ export default function CopilotPage() {
       {!selected ? (
         <LoadingState />
       ) : (
-        <div className="space-y-5">
-          <div className="reveal reveal-1">
+        <div className="reveal space-y-5">
           <FreshnessBar
             lastUpdated={wards.lastUpdated}
             refreshing={wards.refreshing}
@@ -56,24 +57,28 @@ export default function CopilotPage() {
               ward.refresh();
             }}
           />
-          </div>
-          <div className="reveal reveal-2 grid gap-5 xl:grid-cols-[0.85fr_1.15fr]">
+          <div className="grid gap-5 xl:grid-cols-[0.85fr_1.15fr]">
           <div className="space-y-5">
             <Card>
               <CardHeader>
                 <CardTitle>Ward / station</CardTitle>
               </CardHeader>
               <CardContent>
-                <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)} className="w-full min-h-11 rounded-lg border border-white/12 bg-well px-3 text-sm text-ink transition focus:border-cyan/50 focus:outline-none focus:ring-2 focus:ring-cyan/25">
+                <select
+                  value={selectedId}
+                  onChange={(event) => setSelectedId(event.target.value)}
+                  className={`${fieldClass} w-full`}
+                  aria-label="Ward or station"
+                >
                   {hotspots.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.ward_name} - AQI {item.current_aqi}
                     </option>
                   ))}
                 </select>
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  <Metric label="Current" value={selected.current_aqi} />
-                  <Metric label="Forecast" value={selected.forecast_aqi} />
+                <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line">
+                  <Metric label="Current" value={selected.current_aqi} aqi={selected.current_aqi} />
+                  <Metric label="Forecast" value={selected.forecast_aqi} aqi={selected.forecast_aqi} />
                   <Metric label="Risk" value={selected.risk_level} />
                   <Metric label="Priority" value={selected.priority_score} />
                 </div>
@@ -117,11 +122,20 @@ export default function CopilotPage() {
   );
 }
 
-function Metric({ label, value }: { label: string; value: string | number }) {
+function Metric({ label, value, aqi }: { label: string; value: string | number; aqi?: number }) {
   return (
-    <div className="rounded-lg border border-white/6 bg-white/4 p-3">
+    <div className="bg-surface p-3">
       <p className="eyebrow">{label}</p>
-      <p className="mt-1.5 text-lg font-semibold leading-tight text-ink">{value}</p>
+      {aqi === undefined ? (
+        <p className="mt-1.5 text-lg font-semibold leading-tight text-ink">{value}</p>
+      ) : (
+        <p
+          className="numeric mt-1.5 inline-block rounded-md px-2 py-0.5 text-lg font-bold leading-tight"
+          style={{ backgroundColor: aqiColor(aqi), color: AQI_CHIP_INK }}
+        >
+          {value}
+        </p>
+      )}
     </div>
   );
 }

@@ -2,10 +2,11 @@ import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip,
 import { formatHour } from "@/lib/aqi";
 import type { ForecastPoint } from "@/types";
 
-/* Series colours are validated against the panel surface (#0E1626) — see the
-   dataviz palette check. Do not swap for brighter tones without re-running it. */
-const PREDICTED = "#22A5C4";
-const BASELINE = "#D97706";
+/* Series colours are set against the white card surface — both clear 4.5:1 as
+   line strokes and stay distinguishable in greyscale (blue reads darker than
+   the amber). Neither collides with an AQI band hue. */
+const PREDICTED = "#0B57D0";
+const BASELINE = "#B45309";
 
 type Row = ForecastPoint & { hour: string; band: [number, number] };
 
@@ -13,8 +14,8 @@ function ForecastTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   const row: Row = payload[0].payload;
   return (
-    <div className="rounded-lg border border-white/12 bg-raised/95 px-3 py-2.5 shadow-xl backdrop-blur">
-      <p className="font-display text-xs font-semibold tracking-wide text-ink">{label}</p>
+    <div className="rounded-lg border border-line bg-surface px-3 py-2.5 shadow-[var(--shadow-overlay)]">
+      <p className="text-xs font-semibold text-ink">{label}</p>
       <dl className="mt-2 space-y-1 text-xs">
         <div className="flex items-center gap-2">
           <span className="size-2 rounded-full" style={{ background: PREDICTED }} />
@@ -26,7 +27,7 @@ function ForecastTooltip({ active, payload, label }: any) {
           <dt className="text-ink-2">Baseline</dt>
           <dd className="numeric ml-auto font-semibold text-ink">{row.baseline_aqi}</dd>
         </div>
-        <div className="flex items-center gap-2 border-t border-white/8 pt-1">
+        <div className="flex items-center gap-2 border-t border-line pt-1">
           <dt className="text-ink-3">Confidence</dt>
           <dd className="numeric ml-auto text-ink-2">
             {row.confidence_low}–{row.confidence_high}
@@ -61,7 +62,7 @@ export function ForecastChart({ forecast }: { forecast: ForecastPoint[] }) {
           Persistence baseline
         </span>
         <span className="inline-flex items-center gap-2 text-xs text-ink-3">
-          <span className="h-2.5 w-5 rounded-sm" style={{ background: PREDICTED, opacity: 0.18 }} />
+          <span className="h-2.5 w-5 rounded-sm" style={{ background: PREDICTED, opacity: 0.16 }} />
           Confidence range
         </span>
       </figcaption>
@@ -71,15 +72,15 @@ export function ForecastChart({ forecast }: { forecast: ForecastPoint[] }) {
           <ComposedChart data={data} margin={{ left: -14, right: 10, top: 6, bottom: 0 }}>
             <defs>
               <linearGradient id="bandFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={PREDICTED} stopOpacity={0.26} />
-                <stop offset="100%" stopColor={PREDICTED} stopOpacity={0.06} />
+                <stop offset="0%" stopColor={PREDICTED} stopOpacity={0.2} />
+                <stop offset="100%" stopColor={PREDICTED} stopOpacity={0.05} />
               </linearGradient>
             </defs>
-            <CartesianGrid stroke="rgba(148,180,220,0.09)" vertical={false} />
+            <CartesianGrid stroke="#EDF1F7" vertical={false} />
             <XAxis
               dataKey="hour"
-              stroke="rgba(148,180,220,0.22)"
-              tick={{ fontSize: 11, fill: "#6F8299" }}
+              stroke="#CBD5E1"
+              tick={{ fontSize: 11, fill: "#7A8AA0" }}
               tickLine={false}
               minTickGap={22}
             />
@@ -88,8 +89,8 @@ export function ForecastChart({ forecast }: { forecast: ForecastPoint[] }) {
                 A padded data-driven domain keeps the shape readable; the
                 axis is labelled so the truncation is explicit. */}
             <YAxis
-              stroke="rgba(148,180,220,0.22)"
-              tick={{ fontSize: 11, fill: "#6F8299" }}
+              stroke="#CBD5E1"
+              tick={{ fontSize: 11, fill: "#7A8AA0" }}
               tickLine={false}
               axisLine={false}
               width={46}
@@ -98,7 +99,7 @@ export function ForecastChart({ forecast }: { forecast: ForecastPoint[] }) {
                 (max: number) => Math.ceil((max + 25) / 10) * 10
               ]}
             />
-            <Tooltip content={<ForecastTooltip />} cursor={{ stroke: "rgba(148,180,220,0.28)", strokeWidth: 1 }} />
+            <Tooltip content={<ForecastTooltip />} cursor={{ stroke: "#CBD5E1", strokeWidth: 1 }} />
             <Area type="monotone" dataKey="band" stroke="none" fill="url(#bandFill)" isAnimationActive={false} />
             <Line
               type="monotone"
@@ -116,7 +117,7 @@ export function ForecastChart({ forecast }: { forecast: ForecastPoint[] }) {
               stroke={PREDICTED}
               strokeWidth={2.5}
               dot={false}
-              activeDot={{ r: 5, fill: PREDICTED, stroke: "#0E1626", strokeWidth: 2 }}
+              activeDot={{ r: 5, fill: PREDICTED, stroke: "#FFFFFF", strokeWidth: 2 }}
             />
           </ComposedChart>
         </ResponsiveContainer>

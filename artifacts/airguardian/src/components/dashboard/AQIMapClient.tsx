@@ -28,7 +28,7 @@ export function AQIMapClient({
     // Fills the card rather than sitting at a fixed height inside a stretched
     // grid cell, which left a large dead band under the map.
     <div className="flex h-full flex-col gap-3">
-      <div className="min-h-[430px] flex-1 overflow-hidden rounded-xl border border-white/10">
+      <div className="min-h-[430px] flex-1 overflow-hidden rounded-lg border border-line">
         <MapContainer center={[28.64, 77.2]} zoom={10} scrollWheelZoom className="z-0 h-full w-full">
           {/* Light basemap. Streets and place names stay far more legible than
               on a dark tileset, which matters more here than matching the
@@ -47,7 +47,7 @@ export function AQIMapClient({
                 center={[spot.lat, spot.lon]}
                 /* Dark outline: a white ring vanishes against light tiles. */
                 pathOptions={{
-                  color: isSelected ? "#0E7490" : "rgba(9,17,32,0.75)",
+                  color: isSelected ? "#0B57D0" : "rgba(15,27,45,0.7)",
                   fillColor: aqiColor(spot.current_aqi),
                   fillOpacity: 0.95,
                   weight: isSelected ? 3.5 : 1.5,
@@ -78,7 +78,7 @@ export function AQIMapClient({
         {LEGEND.map((entry) => (
           <span key={entry.label} className="inline-flex items-center gap-1.5 text-xs text-ink-2">
             <span
-              className="size-2.5 rounded-full ring-1 ring-white/25"
+              className="size-2.5 rounded-full ring-1 ring-black/10"
               style={{ background: aqiColor(entry.at) }}
               aria-hidden="true"
             />

@@ -21,7 +21,17 @@ const sourceColors: Record<string, string> = {
   "Traffic": "#06b6d4",
 };
 
-function GlassCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function GlassCard({
+  children,
+  className = "",
+  style,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  // Callers pass sizing/padding overrides; without this the three call sites
+  // below fail typecheck, which breaks `pnpm run build` for the whole repo.
+  style?: React.CSSProperties;
+}) {
   return (
     <div
       className={className}
@@ -31,6 +41,7 @@ function GlassCard({ children, className = "" }: { children: React.ReactNode; cl
         borderRadius: 16,
         backdropFilter: "blur(12px)",
         boxShadow: "0 4px 32px rgba(0,0,0,0.3)",
+        ...style,
       }}
     >
       {children}

@@ -24,6 +24,18 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     const detail = await response.text();
     throw new Error(detail || `Request failed: ${response.status}`);
   }
+
+  /* A 200 that isn't JSON means the request never reached the API: the SPA
+     fallback answered with index.html. Parsing that yields "Unexpected token
+     '<'", which says nothing useful, so name the actual problem instead. */
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("json")) {
+    throw new Error(
+      `${path} returned ${contentType || "an unknown content type"} instead of JSON — ` +
+        "the API server is not reachable at this origin."
+    );
+  }
+
   return response.json() as Promise<T>;
 }
 

@@ -12,6 +12,7 @@ import { Shell } from "@/components/layout/Shell";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/state";
 import { api } from "@/lib/api";
+import { AQI_CHIP_INK, aqiColor } from "@/lib/aqi";
 import type { Attribution, DashboardSummary, ForecastPoint, Hotspot, Recommendation } from "@/types";
 
 type CityData = { summary: DashboardSummary; hotspots: Hotspot[] };
@@ -58,8 +59,7 @@ export default function DashboardPage() {
       {!summary || hotspots.length === 0 ? (
         <LoadingState />
       ) : (
-        <div className="space-y-5">
-          <div className="reveal reveal-1">
+        <div className="reveal space-y-5">
           <FreshnessBar
             lastUpdated={city.lastUpdated}
             refreshing={city.refreshing}
@@ -70,11 +70,8 @@ export default function DashboardPage() {
               ward.refresh();
             }}
           />
-          </div>
-          <div className="reveal reveal-2">
-            <CitySummaryCards summary={summary} />
-          </div>
-          <div className="reveal reveal-3 grid gap-5 xl:grid-cols-[1.35fr_0.9fr]">
+          <CitySummaryCards summary={summary} />
+          <div className="grid gap-5 xl:grid-cols-[1.35fr_0.9fr]">
             <Card className="flex flex-col">
               <CardHeader>
                 <CardTitle>Hotspot map</CardTitle>
@@ -91,9 +88,9 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 {selected ? (
-                  <div className="grid grid-cols-2 gap-3 text-sm">
-                    <Info label="Current AQI" value={selected.current_aqi} />
-                    <Info label="Forecast AQI" value={selected.forecast_aqi} />
+                  <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line text-sm">
+                    <Info label="Current AQI" value={selected.current_aqi} aqi={selected.current_aqi} />
+                    <Info label="Forecast AQI" value={selected.forecast_aqi} aqi={selected.forecast_aqi} />
                     <Info label="Risk" value={selected.risk_level} />
                     <Info label="Priority" value={selected.priority_score} />
                     <Info label="Source" value={selected.primary_source} />
@@ -106,7 +103,7 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
           </div>
-          <div className="reveal reveal-4 grid gap-5 xl:grid-cols-[1fr_0.9fr]">
+          <div className="grid gap-5 xl:grid-cols-[1fr_0.9fr]">
             <Card className="flex flex-col">
               <CardHeader>
                 <CardTitle>24-hour AQI forecast</CardTitle>
@@ -124,7 +121,7 @@ export default function DashboardPage() {
               <CardContent>{recommendations.length ? <RecommendationPanel recommendations={recommendations} /> : <LoadingState label="Loading recommendations..." />}</CardContent>
             </Card>
           </div>
-          <Card className="reveal reveal-5">
+          <Card>
             <CardHeader>
               <CardTitle>Hotspot priority table</CardTitle>
               <CardDescription>All 12 monitored wards, highest priority first.</CardDescription>
@@ -133,22 +130,28 @@ export default function DashboardPage() {
               <HotspotTable hotspots={hotspots} selectedId={selectedId} onSelect={setSelectedId} />
             </CardContent>
           </Card>
-          {summary.provenance ? (
-            <div className="reveal reveal-5">
-              <DataProvenance provenance={summary.provenance} />
-            </div>
-          ) : null}
+          {summary.provenance ? <DataProvenance provenance={summary.provenance} /> : null}
         </div>
       )}
     </Shell>
   );
 }
 
-function Info({ label, value }: { label: string; value: string | number }) {
+/** One cell of the selected-ward fact grid. `aqi` renders the value as a band chip. */
+function Info({ label, value, aqi }: { label: string; value: string | number; aqi?: number }) {
   return (
-    <div className="rounded-lg border border-white/6 bg-white/4 p-3">
+    <div className="bg-surface p-3">
       <p className="eyebrow">{label}</p>
-      <p className="mt-1.5 font-semibold leading-tight text-ink">{value}</p>
+      {aqi === undefined ? (
+        <p className="mt-1.5 font-semibold leading-tight text-ink">{value}</p>
+      ) : (
+        <p
+          className="numeric mt-1.5 inline-block rounded-md px-2 py-0.5 text-[0.9375rem] font-bold leading-tight"
+          style={{ backgroundColor: aqiColor(aqi), color: AQI_CHIP_INK }}
+        >
+          {value}
+        </p>
+      )}
     </div>
   );
 }
